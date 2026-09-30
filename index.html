@@ -88,7 +88,7 @@
       <div id="paginationInfo" class="text-xs font-medium text-slate-500 whitespace-nowrap"></div>
       <div id="pageControls" class="flex flex-wrap justify-center items-center gap-1.5"></div>
       <button id="btnToggleAll" onclick="toggleMostraTutto()" class="text-xs bg-slate-900 hover:bg-black text-white px-4 py-2 rounded-lg font-semibold shadow-sm transition whitespace-nowrap">
-        👁️️ Mostra tutto
+        👁 Mostra tutto
       </button>
     </div>
   </div>
@@ -147,7 +147,7 @@
           </div>
           <div>
             <label class="text-xs font-semibold text-slate-600">Ubicazione</label>
-            <input id="formUbicazione" type="text" class="w-full border rounded px-2.5 py-1.5">
+            <input id="formUbicazione" type="text" class="w-full border rounded px-2.5 py-1.5" placeholder="Laurentina / Chieti / Siracusa">
           </div>
           <div>
             <label class="text-xs font-semibold text-slate-600">Ultima Rilevazione</label>
@@ -200,15 +200,17 @@
     </div>
   </div>
 
+  <!-- MODAL GESTIONE LICENZE (INSERIMENTO / MODIFICA) -->
   <div id="licenzaModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
     <div class="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl border max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-          <span>📜</span> Aggiungi Licenza Software Prodotto
+        <h3 id="licModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📜</span> Gestione Licenza Software Prodotto
         </h3>
         <button onclick="closeLicenzaModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
 
+      <input type="hidden" id="licId">
       <div class="space-y-3 text-sm">
         <div>
           <label class="text-xs font-semibold text-slate-700">Seriale Macchina di Destinazione (S/N) *</label>
@@ -297,6 +299,8 @@
     function closeAssetModal() { document.getElementById("assetModal").classList.add("hidden"); }
 
     function openLicenzaModalPerSeriale(seriale) {
+      document.getElementById("licModalTitle").innerHTML = "<span>📜</span> Aggiungi Licenza Software Prodotto";
+      document.getElementById("licId").value = "";
       document.getElementById("licSeriale").value = seriale || "";
       document.getElementById("licNome").value = "";
       document.getElementById("licTipologia").value = "";
@@ -305,6 +309,20 @@
       document.getElementById("licPassword").value = "";
       document.getElementById("licNote").value = "";
       document.getElementById("licFonte").value = "";
+      document.getElementById("licenzaModal").classList.remove("hidden");
+    }
+
+    function apriFormModificaLicenza(lic) {
+      document.getElementById("licModalTitle").innerHTML = "<span>✏️</span> Modifica Licenza Prodotto #" + lic.id;
+      document.getElementById("licId").value = lic.id;
+      document.getElementById("licSeriale").value = lic.seriale_macchina || "";
+      document.getElementById("licNome").value = lic.nome_software || "";
+      document.getElementById("licTipologia").value = lic.tipologia || "";
+      document.getElementById("licTipo").value = lic.tipo_licenza || "";
+      document.getElementById("licAccount").value = lic.account || "";
+      document.getElementById("licPassword").value = lic.password || "";
+      document.getElementById("licNote").value = lic.note || "";
+      document.getElementById("licFonte").value = lic.fonte || "";
       document.getElementById("licenzaModal").classList.remove("hidden");
     }
 
@@ -511,7 +529,7 @@
             <div>
               <div class="flex justify-between items-start">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold border border-blue-200">${item.ubicazione || 'Ubicazione N.D.'}</span>
+                  <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold border border-blue-200">${item.ubicazione || 'Laurentina'}</span>
                   ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium border border-emerald-200">📅 Rilevato il: ${item.ultima_rilevazione}</span>` : ''}
                 </div>
                 ${loggedUser ? `
@@ -537,7 +555,7 @@
                 ${item.password ? `<span class="ml-3 text-slate-500 font-mono">| Pwd: ${item.password}</span>` : ''}
               </div>
 
-              <!-- TENDINA LICENZE PRODOTTO: compare SOLO se ci sono licenze applicative -->
+              <!-- TENDINA LICENZE APPLICATIVE CON OPZIONE MODIFICA ED ELIMINA ADMIN -->
               ${numLicenze > 0 ? `
               <div class="mt-3 border-t border-slate-100 pt-2">
                 <button onclick="toggleTendinaLicenze(${item.id})" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
@@ -555,7 +573,11 @@
                           <h4 class="text-sm font-bold text-slate-900 mt-1">${lic.nome_software}</h4>
                         </div>
                         ${loggedUser ? `
-                          <button onclick="eliminaLicenzaSingola(${lic.id})" class="text-[11px] text-rose-600 hover:text-rose-800 font-semibold hover:underline">Elimina</button>
+                          <div class="flex gap-2">
+                            <button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="text-[11px] text-blue-600 hover:text-blue-800 font-semibold hover:underline">✏️ Modifica</button>
+                            <span class="text-slate-300">|</span>
+                            <button onclick="eliminaLicenzaSingola(${lic.id})" class="text-[11px] text-rose-600 hover:text-rose-800 font-semibold hover:underline">🗑 Elimina</button>
+                          </div>
                         ` : ''}
                       </div>
                       <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs mt-2 text-slate-600">
@@ -585,6 +607,7 @@
     async function salvaNuovaLicenza() {
       const seriale = document.getElementById("licSeriale").value.trim();
       const nome = document.getElementById("licNome").value.trim();
+      const idVal = document.getElementById("licId").value ? parseInt(document.getElementById("licId").value) : null;
 
       if (!seriale || !nome) {
         alert("Il Seriale Macchina e il Nome Software sono obbligatori");
@@ -592,6 +615,7 @@
       }
 
       const payload = {
+        id: idVal,
         seriale_macchina: seriale,
         nome_software: nome,
         tipologia: document.getElementById("licTipologia").value.trim(),
@@ -615,7 +639,7 @@
 
         if (res.ok) {
           closeLicenzaModal();
-          mostraNotificaSuccesso("Licenza Registrata", "Software e licenza aggiunti all'asset!");
+          mostraNotificaSuccesso("Licenza Salvata", "Licenza registrata/aggiornata con successo!");
           eseguiRicerca();
         } else {
           alert("Errore salvataggio licenza o non autorizzato");
@@ -626,14 +650,14 @@
     }
 
     async function eliminaLicenzaSingola(id) {
-      if (!confirm("Vuoi rimuovere questa licenza dal dispositivo?")) return;
+      if (!confirm("Vuoi rimuovere definitivamente questa licenza?")) return;
       try {
         const res = await fetch(`/elimina_licenza/${id}`, {
           method: "DELETE",
           headers: { "auth-user": loggedUser, "auth-pass": loggedPass }
         });
         if (res.ok) {
-          mostraNotificaSuccesso("Licenza Rimossa", "Software rimosso dall'inventario!");
+          mostraNotificaSuccesso("Licenza Rimossa", "Licenza rimossa dall'inventario!");
           eseguiRicerca();
         }
       } catch (e) { alert("Errore di rete"); }
@@ -656,7 +680,7 @@
       document.getElementById("cespiteAutoBadge").classList.remove("hidden");
       document.getElementById("formSeriale").value = "";
       document.getElementById("formModello").value = "";
-      document.getElementById("formUbicazione").value = "";
+      document.getElementById("formUbicazione").value = "Laurentina";
       document.getElementById("formRilevazione").value = "Verrà impostata data e ora corrente al salvataggio";
       document.getElementById("formUtente").value = "";
       document.getElementById("formPassword").value = "";
@@ -680,7 +704,7 @@
       document.getElementById("cespiteAutoBadge").classList.add("hidden");
       document.getElementById("formSeriale").value = item.seriale || "";
       document.getElementById("formModello").value = item.modello || "";
-      document.getElementById("formUbicazione").value = item.ubicazione || "";
+      document.getElementById("formUbicazione").value = item.ubicazione || "Laurentina";
       document.getElementById("formRilevazione").value = item.ultima_rilevazione || "";
       document.getElementById("formUtente").value = item.utente || "";
       document.getElementById("formPassword").value = item.password || "";
@@ -704,7 +728,7 @@
       document.getElementById("cespiteAutoBadge").classList.remove("hidden");
       document.getElementById("formSeriale").value = "";
       document.getElementById("formModello").value = item.modello || "";
-      document.getElementById("formUbicazione").value = item.ubicazione || "";
+      document.getElementById("formUbicazione").value = item.ubicazione || "Laurentina";
       document.getElementById("formRilevazione").value = "Verrà impostata data e ora corrente al salvataggio";
       document.getElementById("formUtente").value = item.utente || "";
       document.getElementById("formPassword").value = item.password || "";
@@ -781,7 +805,7 @@
         cespite: document.getElementById("formCespite").value.trim(),
         seriale: document.getElementById("formSeriale").value.trim(),
         modello: document.getElementById("formModello").value.trim(),
-        ubicazione: document.getElementById("formUbicazione").value.trim(),
+        ubicazione: document.getElementById("formUbicazione").value.trim() || "Laurentina",
         ultima_rilevazione: dataRilevazione,
         utente: document.getElementById("formUtente").value.trim(),
         password: document.getElementById("formPassword").value.trim(),
