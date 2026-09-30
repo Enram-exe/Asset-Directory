@@ -16,6 +16,7 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
+# Dati completi dal censimento Excel
 DATI_CENSIMENTO = [
     {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
     {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
@@ -84,7 +85,7 @@ def init_db():
     """)
     conn.commit()
 
-    # Ricarica forzata della tabella licenze
+    # Ricarica licenze
     c.execute("DELETE FROM licenze")
     for d in DATI_CENSIMENTO:
         c.execute("""
@@ -94,6 +95,82 @@ def init_db():
             d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
         ))
     conn.commit()
+
+    # Se l'inventario è vuoto (o mancano i beni censiti), popolalo in automatico
+    c.execute("SELECT COUNT(*) FROM inventario")
+    count_inv = c.fetchone()[0]
+
+    # Prepara la mappa dei dispositivi unici dall'Excel
+    dispositivi_unici = {}
+    for d in DATI_CENSIMENTO:
+        s = d["seriale"].strip().upper()
+        if s and s not in dispositivi_unici:
+            dispositivi_unici[s] = d
+
+    if count_inv == 0:
+        prog = 1
+        for s, d in dispositivi_unici.items():
+            cespite_code = f"DIR{prog:04d}"
+            prog += 1
+            # Associa foto se corrisponde ai nomi file
+            foto = ""
+            mod_low = d["modello"].lower()
+            if "alienware" in mod_low:
+                foto = "/immagini/dell alienware m16 r2.jpg"
+            elif "z2" in mod_low:
+                foto = "/immagini/hp workstation z2.jpg"
+            elif "z4" in mod_low:
+                foto = "/immagini/hp workstation z4 g5.jpg"
+            elif "pro mini" in mod_low:
+                foto = "/immagini/hp pro mini 400 g9.jpg"
+            elif "tactical" in mod_low:
+                foto = "/immagini/Tactical Table.jpg"
+
+            c.execute("""
+                INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                cespite_code,
+                d["seriale"],
+                d["modello"],
+                d["locazione"],
+                "30/09/2026",
+                d["account"] or "Demo Showroom",
+                d["pwd"] or "",
+                "Windows 11 Pro" if "Pro" in d["software"] else "Windows 11",
+                f"Asset censito - {d['tipologia']}",
+                d["note"],
+                "RDA-CENSIMENTO-2026",
+                foto
+            ))
+        conn.commit()
+    else:
+        # Se c'erano già record, controlla se mancano quelli dell'Excel e inseriscili
+        c.execute("SELECT seriale FROM inventario")
+        esistenti = set((r["seriale"] or "").strip().upper() for r in c.fetchall())
+        prog = count_inv + 1
+        for s, d in dispositivi_unici.items():
+            if s not in esistenti:
+                c.execute("""
+                    INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    f"DIR{prog:04d}",
+                    d["seriale"],
+                    d["modello"],
+                    d["locazione"],
+                    "30/09/2026",
+                    d["account"] or "Demo Showroom",
+                    d["pwd"] or "",
+                    "Windows 11 Pro" if "Pro" in d["software"] else "Windows 11",
+                    f"Asset censito - {d['tipologia']}",
+                    d["note"],
+                    "RDA-CENSIMENTO-2026",
+                    ""
+                ))
+                prog += 1
+        conn.commit()
+
     conn.close()
 
 init_db()
