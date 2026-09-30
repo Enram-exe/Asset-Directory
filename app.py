@@ -16,30 +16,116 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-DATI_CENSIMENTO = [
-    {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
-    {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
-    {"software": "Scudo Cyber", "tipologia": "Sicurezza / Endpoint Security", "licenza": "Licenza Proprietaria Leonardo Cyber Security", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1", "pwd": "N/A (Servizio gestito)", "note": "Protezione e sicurezza per postazione dimostrativa", "fonte": "Note Tecniche Andrea"},
-    {"software": "Scudo Cyber", "tipologia": "Sicurezza / Endpoint Security", "licenza": "Licenza Proprietaria Leonardo Cyber Security", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2", "pwd": "N/A (Servizio gestito)", "note": "Protezione e sicurezza per postazione dimostrativa", "fonte": "Note Tecniche Andrea"},
-    {"software": "CyberSolution + Codex", "tipologia": "Suite Dimostrativa / Cyber", "licenza": "Licenza Suite CyberSolution / Codex", "modello": "HP Z2 SFF G9 Workstation", "seriale": "CZC4027KWK", "locazione": "Roma", "account": "Service 02", "pwd": "Leonardo.1", "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)", "fonte": "Packing List CYBER / Note Andrea"},
-    {"software": "Cyber Solution (Client)", "tipologia": "Applicativo / Client Cyber", "licenza": "Licenza Client Cyber Solution", "modello": "ASUS NUC 13 i7 (NUC13ANH)", "seriale": "S3ARAC001903P8B", "locazione": "Roma", "account": "Demo", "pwd": "-", "note": "Client per dimostrazioni Cyber Solution", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "GenesiX Client", "tipologia": "Piattaforma C2 / Simulazione", "licenza": "Licenza GenesiX Client / Leonardo", "modello": "Tactical Table (Tavolo Tattico Touch)", "seriale": "00031", "locazione": "Roma", "account": "tactical", "pwd": "-", "note": "Applicativo di controllo tattico interattivo", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "MCX Client (Mission Critical Services)", "tipologia": "Comunicazioni Critiche / MCPTT", "licenza": "Licenza Client MCX Leonardo", "modello": "ASUS Mini PC PN64-E1-B", "seriale": "RBMRCG006602FJC", "locazione": "Roma", "account": "Operator 1", "pwd": "-", "note": "Postazione dimostrativa servizi MCX / Push-to-Talk", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "Dispatcher MCCR", "tipologia": "Centrale Operativa / Dispatching", "licenza": "Licenza Dispatcher MCCR Leonardo", "modello": "Intel NUC kit", "seriale": "BTDN838003V5", "locazione": "Roma", "account": "Dispatcher", "pwd": "-", "note": "Console operatore per dispatching comunicazioni radio/IP", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "Windows 11 Pro Workstation 23H2", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata di fabbrica", "modello": "HP Workstation Z4 G5 minitower (1/2)", "seriale": "CZC4317KVK", "locazione": "Roma", "account": "Local Admin", "pwd": "Leonardo.1", "note": "Postazione Workstation Z4", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Pro Workstation 23H2", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata di fabbrica", "modello": "HP Workstation Z4 G5 minitower (2/2)", "seriale": "CZC4317KVJ", "locazione": "Roma", "account": "Local Admin", "pwd": "Leonardo.1", "note": "Postazione Workstation Z4", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Pro 23H2", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "HP Workstation Z2 Desktop (1/3)", "seriale": "CZC4027KWK", "locazione": "Roma", "account": "Service 02", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Pro 23H2", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "HP Workstation Z2 Desktop (2/3)", "seriale": "CZC4027KWJ", "locazione": "Roma", "account": "Local Admin", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 10 Pro / Enterprise", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "HP Workstation Z2 Desktop (3/3)", "seriale": "CZC3118DC4", "locazione": "Roma", "account": "Local Admin", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Pro", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1", "pwd": "Leonardo.1", "note": "Postazione Evento ICE", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Pro", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2", "pwd": "Leonardo.1", "note": "Postazione Evento ICE", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Home", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "ASUS Mini PC PN64-E1", "seriale": "RBMRCG006527BU8", "locazione": "Chieti (Showroom)", "account": "User", "pwd": "Leonardo.1", "note": "Showroom Chieti", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Home", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "ASUS NUC 13 i7 (NUC13AHN - 1/5)", "seriale": "S3ARAC001903P8B", "locazione": "Roma", "account": "User", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Home", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "ASUS NUC 13 i7 (NUC13AHN - 2/5)", "seriale": "S3ARAC001885RJN", "locazione": "Roma", "account": "User", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Home", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "ASUS NUC 13 i7 (NUC13AHN - 3/5)", "seriale": "S3ARAC00190079F", "locazione": "Roma", "account": "User", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Home", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "ASUS NUC 13 i7 (NUC13AHN - 4/5)", "seriale": "S3ARAC001875R6J", "locazione": "Roma", "account": "User", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11 Home", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "ASUS NUC 13 i7 (NUC13AHN - 5/5)", "seriale": "S3ARAC001904CBX", "locazione": "Roma", "account": "User", "pwd": "Leonardo.1", "note": "Showroom Roma", "fonte": "Inventario Leonardo"},
-    {"software": "Windows 11", "tipologia": "Sistema Operativo", "licenza": "OEM / Preinstallata", "modello": "Notebook Dell Alienware M16 R2", "seriale": "HYQMF64", "locazione": "Roma", "account": "Alienware", "pwd": "Leonardo.1", "note": "Gaming Workstation Demo", "fonte": "Inventario Leonardo"}
+# ESCLUSIVAMENTE software applicativi/suite (NESSUN SISTEMA OPERATIVO)
+LICENZE_APPLICATIVE = [
+    {
+        "software": "Microsoft Office",
+        "tipologia": "Produttività / Office Suite",
+        "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
+        "modello": "HP Pro Mini 400 G9 (Unità 1)",
+        "seriale": "8CC4102W27",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 1 (demoelettra1234@gmail.com)",
+        "pwd": "Marketing2025 (in vigore dal 28/05/2025)",
+        "note": "Postazione mobile configurata per evento ICE / Siracusa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "software": "Microsoft Office",
+        "tipologia": "Produttività / Office Suite",
+        "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
+        "modello": "HP Pro Mini 400 G9 (Unità 2)",
+        "seriale": "8CC4102W28",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 2 (demoelettra1234@gmail.com)",
+        "pwd": "Marketing2025 (in vigore dal 28/05/2025)",
+        "note": "Postazione mobile configurata per evento ICE / Siracusa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "software": "Scudo Cyber",
+        "tipologia": "Sicurezza / Endpoint Security",
+        "licenza": "Licenza Proprietaria Leonardo Cyber Security",
+        "modello": "HP Pro Mini 400 G9 (Unità 1)",
+        "seriale": "8CC4102W27",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 1",
+        "pwd": "N/A (Servizio gestito)",
+        "note": "Protezione e sicurezza per postazione dimostrativa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "software": "Scudo Cyber",
+        "tipologia": "Sicurezza / Endpoint Security",
+        "licenza": "Licenza Proprietaria Leonardo Cyber Security",
+        "modello": "HP Pro Mini 400 G9 (Unità 2)",
+        "seriale": "8CC4102W28",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 2",
+        "pwd": "N/A (Servizio gestito)",
+        "note": "Protezione e sicurezza per postazione dimostrativa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "software": "CyberSolution + Codex",
+        "tipologia": "Suite Dimostrativa / Cyber",
+        "licenza": "Licenza Suite CyberSolution / Codex",
+        "modello": "HP Z2 SFF G9 Workstation",
+        "seriale": "CZC4027KWK",
+        "locazione": "Roma",
+        "account": "Service 02",
+        "pwd": "Leonardo.1",
+        "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)",
+        "fonte": "Packing List CYBER / Note Andrea"
+    },
+    {
+        "software": "Cyber Solution (Client)",
+        "tipologia": "Applicativo / Client Cyber",
+        "licenza": "Licenza Client Cyber Solution",
+        "modello": "ASUS NUC 13 i7 (NUC13ANH)",
+        "seriale": "S3ARAC001903P8B",
+        "locazione": "Roma",
+        "account": "Demo",
+        "pwd": "-",
+        "note": "Client per dimostrazioni Cyber Solution",
+        "fonte": "Showroom Roma / Note Andrea"
+    },
+    {
+        "software": "GenesiX Client",
+        "tipologia": "Piattaforma C2 / Simulazione",
+        "licenza": "Licenza GenesiX Client / Leonardo",
+        "modello": "Tactical Table (Tavolo Tattico Touch)",
+        "seriale": "00031",
+        "locazione": "Roma",
+        "account": "tactical",
+        "pwd": "-",
+        "note": "Applicativo di controllo tattico interattivo",
+        "fonte": "Showroom Roma / Note Andrea"
+    },
+    {
+        "software": "MCX Client (Mission Critical Services)",
+        "tipologia": "Comunicazioni Critiche / MCPTT",
+        "licenza": "Licenza Client MCX Leonardo",
+        "modello": "ASUS Mini PC PN64-E1-B",
+        "seriale": "RBMRCG006602FJC",
+        "locazione": "Roma",
+        "account": "Operator 1",
+        "pwd": "-",
+        "note": "Postazione dimostrativa servizi MCX / Push-to-Talk",
+        "fonte": "Showroom Roma / Note Andrea"
+    },
+    {
+        "software": "Dispatcher MCCR",
+        "tipologia": "Centrale Operativa / Dispatching",
+        "licenza": "Licenza Dispatcher MCCR Leonardo",
+        "modello": "Intel NUC kit",
+        "seriale": "BTDN838003V5",
+        "locazione": "Roma",
+        "account": "Dispatcher",
+        "pwd": "-",
+        "note": "Console operatore per dispatching comunicazioni radio/IP",
+        "fonte": "Showroom Roma / Note Andrea"
+    }
 ]
 
 def get_db():
@@ -47,13 +133,11 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-def esegui_popolamento():
+def init_db():
     conn = get_db()
     c = conn.cursor()
-    c.execute("DROP TABLE IF EXISTS inventario")
-    c.execute("DROP TABLE IF EXISTS licenze")
     c.execute("""
-        CREATE TABLE inventario (
+        CREATE TABLE IF NOT EXISTS inventario (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             cespite TEXT,
             seriale TEXT,
@@ -70,7 +154,7 @@ def esegui_popolamento():
         )
     """)
     c.execute("""
-        CREATE TABLE licenze (
+        CREATE TABLE IF NOT EXISTS licenze (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             seriale_macchina TEXT,
             nome_software TEXT,
@@ -84,73 +168,19 @@ def esegui_popolamento():
             fonte TEXT
         )
     """)
-    
-    # Inserimento licenze
-    for d in DATI_CENSIMENTO:
+    conn.commit()
+
+    # Ricarica solo le vere licenze software applicative (ignora OS)
+    c.execute("DELETE FROM licenze")
+    for d in LICENZE_APPLICATIVE:
         c.execute("""
             INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
         ))
-
-    # Inserimento dispositivi hardware univoci
-    dispositivi_unici = {}
-    for d in DATI_CENSIMENTO:
-        s = d["seriale"].strip().upper()
-        if s and s not in dispositivi_unici:
-            dispositivi_unici[s] = d
-
-    prog = 1
-    for s, d in dispositivi_unici.items():
-        cespite_code = f"DIR{prog:04d}"
-        prog += 1
-        foto = ""
-        mod_low = d["modello"].lower()
-        if "alienware" in mod_low:
-            foto = "/immagini/dell alienware m16 r2.jpg"
-        elif "z2" in mod_low:
-            foto = "/immagini/hp workstation z2.jpg"
-        elif "z4" in mod_low:
-            foto = "/immagini/hp workstation z4 g5.jpg"
-        elif "pro mini" in mod_low:
-            foto = "/immagini/hp pro mini 400 g9.jpg"
-        elif "tactical" in mod_low:
-            foto = "/immagini/Tactical Table.jpg"
-
-        c.execute("""
-            INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            cespite_code,
-            d["seriale"],
-            d["modello"],
-            d["locazione"],
-            "30/09/2026",
-            d["account"] or "Demo Showroom",
-            d["pwd"] or "",
-            "Windows 11 Pro" if "Pro" in d["software"] else "Windows 11",
-            f"Asset censito - {d['tipologia']}",
-            d["note"],
-            "RDA-CENSIMENTO-2026",
-            foto
-        ))
     conn.commit()
     conn.close()
-
-def init_db():
-    conn = get_db()
-    c = conn.cursor()
-    # Verifica se le tabelle esistono e hanno dati
-    try:
-        c.execute("SELECT COUNT(*) FROM inventario")
-        count_inv = c.fetchone()[0]
-    except sqlite3.OperationalError:
-        count_inv = 0
-    conn.close()
-
-    if count_inv == 0:
-        esegui_popolamento()
 
 init_db()
 
@@ -189,12 +219,6 @@ class LicenzaModel(BaseModel):
 @app.get("/")
 def home():
     return FileResponse("index.html")
-
-# ENDPOINT DI FORZATURA / RIPRISTINO IMMEDIATO
-@app.get("/reset_db")
-def reset_db():
-    esegui_popolamento()
-    return {"status": "Database ripopolato con successo!", "macchine_inserite": 17, "licenze_inserite": len(DATI_CENSIMENTO)}
 
 @app.get("/cerca")
 def cerca(testo: str = ""):
