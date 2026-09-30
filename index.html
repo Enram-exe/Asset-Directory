@@ -70,6 +70,23 @@
       </div>
     </div>
 
+    <!-- BOX SEZIONE PIATTAFORME E LICENZE GLOBALI (SEPARATO DALL'HARDWARE) -->
+    <div class="mb-6 bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-xl p-5 shadow-sm border border-indigo-900">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🌐</span>
+          <div>
+            <h2 class="font-bold text-sm">Piattaforme e Licenze di Infrastruttura (Globali)</h2>
+            <p class="text-xs text-indigo-200">Gateway, piattaforme di rete e bundle software slegati da singoli apparati fisici.</p>
+          </div>
+        </div>
+        <button onclick="togglePiattaformeGlobali()" id="btnTogglePiattaforme" class="bg-indigo-600 hover:bg-indigo-700 text-xs px-4 py-2 rounded-lg font-semibold shadow transition">
+          📁 Visualizza Piattaforme Globali
+        </button>
+      </div>
+      <div id="containerPiattaformeGlobali" class="hidden mt-4 pt-4 border-t border-indigo-800 space-y-3"></div>
+    </div>
+
     <div id="adminActions" class="hidden mb-6 flex justify-between items-center">
       <span class="text-xs font-semibold text-slate-500">Pannello di controllo amministratore attivo</span>
       <div class="flex gap-2">
@@ -213,29 +230,29 @@
       <input type="hidden" id="licId">
       <div class="space-y-3 text-sm">
         <div>
-          <label class="text-xs font-semibold text-slate-700">Seriale Macchina di Destinazione (S/N) *</label>
-          <input id="licSeriale" type="text" class="w-full border rounded px-3 py-1.5 font-mono" placeholder="Es. CZC4027KWK">
+          <label class="text-xs font-semibold text-slate-700">Seriale Macchina di Destinazione (o GLOBALE) *</label>
+          <input id="licSeriale" type="text" class="w-full border rounded px-3 py-1.5 font-mono" placeholder="Es. CZC4027KWK o GLOBALE">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Nome Software / Suite Applicativa *</label>
-          <input id="licNome" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. CyberSolution + Codex, Scudo Cyber">
+          <input id="licNome" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. SOFTWARE MC_linX">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Tipologia Software</label>
-          <input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Suite Dimostrativa / Cyber, Endpoint Security">
+          <input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Piattaforma / Gateway MCX">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Tipo Licenza / Codice Licenza</label>
-          <input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Licenza Proprietaria Leonardo, Account Office">
+          <input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Licenza Software Leonardo">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-xs font-semibold text-slate-700">Account / Username</label>
-            <input id="licAccount" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Username / Email">
+            <input id="licAccount" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Admin / Email">
           </div>
           <div>
             <label class="text-xs font-semibold text-slate-700">Password / Credenziali</label>
-            <input id="licPassword" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Password licenza">
+            <input id="licPassword" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Password">
           </div>
         </div>
         <div>
@@ -244,7 +261,7 @@
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Fonte Documentale</label>
-          <input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs" placeholder="Es. Note Tecniche / Packing List">
+          <input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs" placeholder="Es. Packing List">
         </div>
       </div>
 
@@ -327,11 +344,52 @@
     }
 
     function apriFormNuovaLicenza() {
-      openLicenzaModalPerSeriale("");
+      openLicenzaModalPerSeriale("GLOBALE");
     }
 
     function closeLicenzaModal() {
       document.getElementById("licenzaModal").classList.add("hidden");
+    }
+
+    async function togglePiattaformeGlobali() {
+      const container = document.getElementById("containerPiattaformeGlobali");
+      const btn = document.getElementById("btnTogglePiattaforme");
+      if (container.classList.contains("hidden")) {
+        try {
+          const res = await fetch("/piattaforme_globali");
+          const items = await res.json();
+          if (items.length === 0) {
+            container.innerHTML = "<p class='text-xs text-indigo-200'>Nessuna piattaforma globale registrata.</p>";
+          } else {
+            container.innerHTML = items.map(lic => `
+              <div class="bg-indigo-950/80 rounded-lg p-3.5 border border-indigo-700/50 shadow-xs text-xs text-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="bg-indigo-600 text-white px-2 py-0.5 rounded font-bold text-[10px] uppercase">${lic.tipologia || 'Piattaforma'}</span>
+                    <h4 class="font-bold text-sm text-white">${lic.nome_software}</h4>
+                  </div>
+                  <p class="text-indigo-200"><strong>Tipo Licenza:</strong> ${lic.tipo_licenza || '-'}</p>
+                  <p class="text-indigo-200"><strong>Account:</strong> ${lic.account || '-'} | <strong class="font-mono text-amber-300">Pwd:</strong> ${lic.password || '-'}</p>
+                  ${lic.note ? `<p class="text-indigo-300 text-[11px] italic">Note: ${lic.note}</p>` : ''}
+                </div>
+                ${loggedUser ? `
+                  <div class="flex items-center gap-2 self-end md:self-center">
+                    <button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1 rounded shadow text-xs">✏️ Modifica</button>
+                    <button onclick="eliminaLicenzaSingola(${lic.id}, true)" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 rounded shadow text-xs">🗑 Elimina</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join("");
+          }
+        } catch(e) {
+          container.innerHTML = "<p class='text-xs text-red-300'>Errore caricamento piattaforme.</p>";
+        }
+        container.classList.remove("hidden");
+        btn.innerText = "📂 Nascondi Piattaforme Globali";
+      } else {
+        container.classList.add("hidden");
+        btn.innerText = "📁 Visualizza Piattaforme Globali";
+      }
     }
 
     function toggleTendinaLicenze(id) {
@@ -555,7 +613,7 @@
                 ${item.password ? `<span class="ml-3 text-slate-500 font-mono">| Pwd: ${item.password}</span>` : ''}
               </div>
 
-              <!-- TENDINA LICENZE APPLICATIVE CON MODIFICA ED ELIMINA DIRETTE -->
+              <!-- TENDINA LICENZE APPLICATIVE -->
               ${numLicenze > 0 ? `
               <div class="mt-3 border-t border-slate-100 pt-2">
                 <button onclick="toggleTendinaLicenze(${item.id})" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
@@ -609,7 +667,7 @@
       const idVal = document.getElementById("licId").value ? parseInt(document.getElementById("licId").value) : null;
 
       if (!seriale || !nome) {
-        alert("Il Seriale Macchina e il Nome Software sono obbligatori");
+        alert("Il Seriale Macchina (o GLOBALE) e il Nome Software sono obbligatori");
         return;
       }
 
@@ -640,8 +698,13 @@
 
         if (res.ok) {
           closeLicenzaModal();
-          mostraNotificaSuccesso("Licenza Salvata", idVal ? "Licenza modificata con successo!" : "Nuova licenza aggiunta!");
+          mostraNotificaSuccesso("Licenza Salvata", idVal ? "Modifiche salvate!" : "Licenza/Piattaforma aggiunta!");
           eseguiRicerca();
+          const container = document.getElementById("containerPiattaformeGlobali");
+          if (!container.classList.contains("hidden")) {
+            togglePiattaformeGlobali();
+            togglePiattaformeGlobali();
+          }
         } else {
           alert("Errore salvataggio licenza o non autorizzato");
         }
@@ -650,16 +713,21 @@
       }
     }
 
-    async function eliminaLicenzaSingola(id) {
-      if (!confirm("Vuoi rimuovere definitivamente questa licenza?")) return;
+    async function eliminaLicenzaSingola(id, isGlobale = false) {
+      if (!confirm("Vuoi rimuovere definitivamente questa licenza/piattaforma?")) return;
       try {
         const res = await fetch(`/elimina_licenza/${id}`, {
           method: "DELETE",
           headers: { "auth-user": loggedUser, "auth-pass": loggedPass }
         });
         if (res.ok) {
-          mostraNotificaSuccesso("Licenza Rimossa", "Licenza rimossa dall'inventario!");
+          mostraNotificaSuccesso("Rimosso", "Elemento rimosso con successo!");
           eseguiRicerca();
+          if (isGlobale) {
+            const container = document.getElementById("containerPiattaformeGlobali");
+            container.classList.add("hidden");
+            togglePiattaformeGlobali();
+          }
         }
       } catch (e) { alert("Errore di rete"); }
     }
