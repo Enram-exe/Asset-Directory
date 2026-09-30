@@ -330,7 +330,7 @@
     }
 
     function apriFormModificaLicenza(lic) {
-      document.getElementById("licModalTitle").innerHTML = "<span>✏️️</span> Modifica Licenza Prodotto #" + lic.id;
+      document.getElementById("licModalTitle").innerHTML = "<span>✏️</span> Modifica Licenza Prodotto #" + lic.id;
       document.getElementById("licId").value = lic.id;
       document.getElementById("licSeriale").value = lic.seriale_macchina || "";
       document.getElementById("licNome").value = lic.nome_software || "";
@@ -619,13 +619,13 @@
       cont.innerHTML = elementiDaMostrare.map(item => {
         const numLicenze = (item.licenze || []).length;
         return `
-        <div id="asset-card-${item.id}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 transition-all duration-300">
-          <div class="md:w-1/4 flex items-center justify-center bg-slate-50 rounded-lg p-2 border border-slate-100">
+        <div id="asset-card-${item.id}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 transition-all duration-300 items-center md:items-stretch">
+          <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 shadow-xs flex-shrink-0">
             ${item.foto_url 
-              ? `<img src="${item.foto_url}" alt="${item.modello}" class="max-h-36 object-contain rounded">`
-              : `<div class="text-xs text-slate-400 text-center py-8">Nessuna foto</div>`}
+              ? `<img src="${item.foto_url}" alt="${item.modello}" class="h-32 w-full object-contain rounded-lg">`
+              : `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`}
           </div>
-          <div class="md:w-3/4 flex flex-col justify-between">
+          <div class="w-full md:w-3/4 flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-start">
                 <div class="flex flex-wrap items-center gap-2">
