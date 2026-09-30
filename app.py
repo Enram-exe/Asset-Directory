@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import openpyxl
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -16,127 +17,26 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-# Licenze applicative pure (ZERO Sistemi Operativi)
-LICENZE_APPLICATIVE = [
-    {
-        "seriale_macchina": "8CC4102W27",
-        "nome_software": "Microsoft Office",
-        "tipologia": "Produttività / Office Suite",
-        "tipo_licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
-        "modello_macchina": "HP Pro Mini 400 G9 (Unità 1)",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 1 (demoelettra1234@gmail.com)",
-        "password": "Marketing2025 (in vigore dal 28/05/2025; prec. DDRRoma1927)",
-        "note": "Postazione mobile configurata per evento ICE / Siracusa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "seriale_macchina": "8CC4102W28",
-        "nome_software": "Microsoft Office",
-        "tipologia": "Produttività / Office Suite",
-        "tipo_licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
-        "modello_macchina": "HP Pro Mini 400 G9 (Unità 2)",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 2 (demoelettra1234@gmail.com)",
-        "password": "Marketing2025 (in vigore dal 28/05/2025; prec. DDRRoma1927)",
-        "note": "Postazione mobile configurata per evento ICE / Siracusa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "seriale_macchina": "8CC4102W27",
-        "nome_software": "Scudo Cyber",
-        "tipologia": "Sicurezza / Endpoint Security",
-        "tipo_licenza": "Licenza Proprietaria Leonardo Cyber Security",
-        "modello_macchina": "HP Pro Mini 400 G9 (Unità 1)",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 1",
-        "password": "N/A (Servizio di sicurezza gestito)",
-        "note": "Protezione e sicurezza per postazione dimostrativa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "seriale_macchina": "8CC4102W28",
-        "nome_software": "Scudo Cyber",
-        "tipologia": "Sicurezza / Endpoint Security",
-        "tipo_licenza": "Licenza Proprietaria Leonardo Cyber Security",
-        "modello_macchina": "HP Pro Mini 400 G9 (Unità 2)",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 2",
-        "password": "N/A (Servizio di sicurezza gestito)",
-        "note": "Protezione e sicurezza per postazione dimostrativa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "seriale_macchina": "CZC4027KWK",
-        "nome_software": "CyberSolution + Codex",
-        "tipologia": "Suite Dimostrativa / Cyber",
-        "tipo_licenza": "Licenza Suite CyberSolution / Codex",
-        "modello_macchina": "HP Z2 SFF G9 Workstation",
-        "locazione": "Roma",
-        "account": "Service 02",
-        "password": "Leonardo.1",
-        "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)",
-        "fonte": "Packing List CYBER / Note Andrea"
-    },
-    {
-        "seriale_macchina": "S3ARAC001903P8B",
-        "nome_software": "Cyber Solution (Client)",
-        "tipologia": "Applicativo Client / Cyber",
-        "tipo_licenza": "Licenza Client Cyber Solution",
-        "modello_macchina": "ASUS NUC 13 i7 (NUC13ANH)",
-        "locazione": "Roma",
-        "account": "DemoRM03",
-        "password": "Leonardo.1",
-        "note": "Cybertech 2025 (set-ott 2025)",
-        "fonte": "Packing List CYBER / Note Andrea"
-    },
-    {
-        "seriale_macchina": "00031",
-        "nome_software": "GenesiX Client",
-        "tipologia": "Applicativo Tattico Touchscreen",
-        "tipo_licenza": "Licenza Client Piattaforma GenesiX",
-        "modello_macchina": "Tactical Table (Tavolo Tattico Touch)",
-        "locazione": "Roma",
-        "account": "GenesiX Client",
-        "password": "N/A (Autologin / Client dedicato)",
-        "note": "Software client dimostrativo per tavolo tattico GenesiX",
-        "fonte": "Packing List CYBER"
-    },
-    {
-        "seriale_macchina": "RBMRCG006602FJC",
-        "nome_software": "MCX Client (Mission Critical Services)",
-        "tipologia": "Comunicazioni Mission-Critical",
-        "tipo_licenza": "Licenza Client MCX / MCPTT",
-        "modello_macchina": "ASUS Mini PC PN64-E1-B",
-        "locazione": "Roma",
-        "account": "MCX Client",
-        "password": "",
-        "note": "Client per servizi voce/video mission critical on cloud",
-        "fonte": "Packing List CYBER"
-    },
-    {
-        "seriale_macchina": "BTDN838003V5",
-        "nome_software": "Dispatcher MCCR",
-        "tipologia": "Centrale Operativa Radio",
-        "tipo_licenza": "Licenza Centrale di Controllo Dispatcher MCCR",
-        "modello_macchina": "Intel NUC kit",
-        "locazione": "Roma",
-        "account": "Dispatcher MCCR",
-        "password": "",
-        "note": "Postazione di dispacciamento e controllo reti radio",
-        "fonte": "Packing List CYBER"
-    }
-]
-
 def get_db():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
-def init_db():
+def trova_foto(nome_modello: str, specifiche: str = "") -> str:
+    testo = f"{nome_modello} {specifiche}".lower()
+    estensioni = (".jpg", ".jpeg", ".png", ".webp")
+    for file in os.listdir("."):
+        if file.lower().endswith(estensioni):
+            nome_base = os.path.splitext(file)[0].lower()
+            if nome_base in testo or any(parola in testo for parola in nome_base.split() if len(parola) > 3):
+                return f"/{file}"
+    return ""
+
+def popola_da_excel():
     conn = get_db()
     c = conn.cursor()
-    # Crea la tabella inventario SOLO SE NON ESISTE (non cancella nulla)
+    
+    # 1. Creazione tabelle se non esistono
     c.execute("""
         CREATE TABLE IF NOT EXISTS inventario (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -154,7 +54,6 @@ def init_db():
             foto_url TEXT
         )
     """)
-    # Crea la tabella licenze
     c.execute("""
         CREATE TABLE IF NOT EXISTS licenze (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -172,20 +71,100 @@ def init_db():
     """)
     conn.commit()
 
-    # Ricarica solo le licenze software senza MAI toccare inventario
-    c.execute("DELETE FROM licenze")
-    for d in LICENZE_APPLICATIVE:
-        c.execute("""
-            INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            d["seriale_macchina"].strip(), d["nome_software"], d["tipologia"], d["tipo_licenza"],
-            d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]
-        ))
-    conn.commit()
+    # 2. Caricamento Licenze Applicative dal censimento Excel (escludendo Windows/Sistemi Operativi)
+    file_licenze = "CENSIMENTO_SOFTWARE_LICENZE_E_INSTALLAZIONI.xlsx"
+    if os.path.exists(file_licenze):
+        try:
+            c.execute("DELETE FROM licenze")
+            wb = openpyxl.load_workbook(file_licenze, data_only=True)
+            sheet = wb.active
+            for row in sheet.iter_rows(min_row=2, values_only=True):
+                if not any(row):
+                    continue
+                (nome, tip, lic, mod, ser, loc, acc, pwd, note, fonte) = (list(row) + [None]*10)[:10]
+                nome_str = str(nome or "").strip()
+                tip_str = str(tip or "").strip()
+                
+                # Esclude i sistemi operativi per evitare duplicazioni
+                if "windows" in nome_str.lower() or "sistema operativo" in tip_str.lower() or "os" in tip_str.lower():
+                    continue
+                
+                c.execute("""
+                    INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    str(ser or "").strip(), nome_str, tip_str, str(lic or "").strip(),
+                    str(mod or "").strip(), str(loc or "").strip(), str(acc or "").strip(),
+                    str(pwd or "").strip(), str(note or "").strip(), str(fonte or "").strip()
+                ))
+            conn.commit()
+        except Exception as e:
+            print(f"Errore lettura licenze: {e}")
+
+    # 3. Se l'inventario è vuoto, importa automaticamente tutti i beni presenti nei fogli Excel
+    c.execute("SELECT COUNT(*) FROM inventario")
+    if c.fetchone()[0] == 0:
+        file_excel_presenti = [f for f in os.listdir(".") if f.endswith(".xlsx") and "censimento" not in f.lower()]
+        seriali_inseriti = set()
+        
+        for file_xls in file_excel_presenti:
+            try:
+                wb = openpyxl.load_workbook(file_xls, data_only=True)
+                for sheetname in wb.sheetnames:
+                    sheet = wb[sheetname]
+                    # Legge intestazioni riga 1
+                    headers = [str(cell.value or "").strip().lower() for cell in sheet[1]]
+                    
+                    for row in sheet.iter_rows(min_row=2, values_only=True):
+                        if not any(row):
+                            continue
+                        row_dict = {headers[i]: (str(row[i]).strip() if i < len(row) and row[i] is not None and str(row[i]).strip() != "nan" else "") for i in range(len(headers))}
+                        
+                        modello = row_dict.get("descrizione bene / materiale") or row_dict.get("dispositivo / modello") or row_dict.get("modello") or ""
+                        if not modello:
+                            continue
+                        
+                        seriale = row_dict.get("serial number / service tag") or row_dict.get("serial number (s/n)") or row_dict.get("seriale") or ""
+                        if seriale and seriale.strip() == "/":
+                            seriale = ""
+                        
+                        # Evita inserimenti multipli dello stesso seriale
+                        if seriale and seriale.upper() in seriali_inseriti:
+                            continue
+                        if seriale:
+                            seriali_inseriti.add(seriale.upper())
+                            
+                        cespite = row_dict.get("asset") or row_dict.get("cespite") or ""
+                        if cespite and cespite.strip() == "/":
+                            cespite = ""
+                            
+                        ubicazione = row_dict.get("ubicazione") or "Magazzino / Roma"
+                        utente = row_dict.get("utente") or ""
+                        password = row_dict.get("password") or ""
+                        os_nome = row_dict.get("sistema operativo") or row_dict.get("os") or ""
+                        specifiche = row_dict.get("specifiche hardware") or row_dict.get("specifiche") or ""
+                        
+                        if not specifiche and "categoria" in row_dict:
+                            specifiche = f"Cat: {row_dict.get('categoria','')} | P/N: {row_dict.get('part number (p/n)','')}".strip()
+                            
+                        destinazione = row_dict.get("destinazione d'uso a roma") or row_dict.get("destinazione / uso / dettaglio") or row_dict.get("destinazione") or ""
+                        rda = row_dict.get("rda collegata") or row_dict.get("fonte dati") or row_dict.get("rda") or ""
+                        foto = trova_foto(modello, specifiche)
+                        
+                        c.execute("""
+                            INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """, (
+                            cespite, seriale, modello, ubicazione, "30/09/2026",
+                            utente, password, os_nome, specifiche, destinazione, rda, foto
+                        ))
+                conn.commit()
+            except Exception as e:
+                print(f"Errore lettura {file_xls}: {e}")
+
     conn.close()
 
-init_db()
+popola_da_excel()
 
 def verifica_admin(auth_user: Optional[str], auth_pass: Optional[str]):
     if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
@@ -223,9 +202,9 @@ class LicenzaModel(BaseModel):
 def home():
     return FileResponse("index.html")
 
-# Cerca immagini sia nella cartella root che in /immagini
-@app.get("/{nome_file:path}")
-def servi_file_statici(nome_file: str):
+# Endpoint dedicato per servire le immagini presenti nella cartella root
+@app.get("/foto/{nome_file}")
+def servi_foto(nome_file: str):
     if os.path.exists(nome_file):
         return FileResponse(nome_file)
     p_img = os.path.join(IMG_DIR, nome_file)
@@ -240,7 +219,7 @@ def cerca(testo: str = ""):
     query = """
         SELECT * FROM inventario
         WHERE cespite LIKE ? OR seriale LIKE ? OR modello LIKE ? OR ubicazione LIKE ? OR utente LIKE ?
-        ORDER BY id DESC
+        ORDER BY id ASC
     """
     param = f"%{testo}%"
     rows = c.execute(query, (param, param, param, param, param)).fetchall()
