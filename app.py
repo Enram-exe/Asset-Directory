@@ -16,7 +16,6 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-# Dati completi dal censimento Excel
 DATI_CENSIMENTO = [
     {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
     {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
@@ -48,11 +47,13 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-def init_db():
+def esegui_popolamento():
     conn = get_db()
     c = conn.cursor()
+    c.execute("DROP TABLE IF EXISTS inventario")
+    c.execute("DROP TABLE IF EXISTS licenze")
     c.execute("""
-        CREATE TABLE IF NOT EXISTS inventario (
+        CREATE TABLE inventario (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             cespite TEXT,
             seriale TEXT,
@@ -69,7 +70,7 @@ def init_db():
         )
     """)
     c.execute("""
-        CREATE TABLE IF NOT EXISTS licenze (
+        CREATE TABLE licenze (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             seriale_macchina TEXT,
             nome_software TEXT,
@@ -83,10 +84,8 @@ def init_db():
             fonte TEXT
         )
     """)
-    conn.commit()
-
-    # Ricarica licenze
-    c.execute("DELETE FROM licenze")
+    
+    # Inserimento licenze
     for d in DATI_CENSIMENTO:
         c.execute("""
             INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
@@ -94,84 +93,64 @@ def init_db():
         """, (
             d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
         ))
-    conn.commit()
 
-    # Se l'inventario è vuoto (o mancano i beni censiti), popolalo in automatico
-    c.execute("SELECT COUNT(*) FROM inventario")
-    count_inv = c.fetchone()[0]
-
-    # Prepara la mappa dei dispositivi unici dall'Excel
+    # Inserimento dispositivi hardware univoci
     dispositivi_unici = {}
     for d in DATI_CENSIMENTO:
         s = d["seriale"].strip().upper()
         if s and s not in dispositivi_unici:
             dispositivi_unici[s] = d
 
-    if count_inv == 0:
-        prog = 1
-        for s, d in dispositivi_unici.items():
-            cespite_code = f"DIR{prog:04d}"
-            prog += 1
-            # Associa foto se corrisponde ai nomi file
-            foto = ""
-            mod_low = d["modello"].lower()
-            if "alienware" in mod_low:
-                foto = "/immagini/dell alienware m16 r2.jpg"
-            elif "z2" in mod_low:
-                foto = "/immagini/hp workstation z2.jpg"
-            elif "z4" in mod_low:
-                foto = "/immagini/hp workstation z4 g5.jpg"
-            elif "pro mini" in mod_low:
-                foto = "/immagini/hp pro mini 400 g9.jpg"
-            elif "tactical" in mod_low:
-                foto = "/immagini/Tactical Table.jpg"
+    prog = 1
+    for s, d in dispositivi_unici.items():
+        cespite_code = f"DIR{prog:04d}"
+        prog += 1
+        foto = ""
+        mod_low = d["modello"].lower()
+        if "alienware" in mod_low:
+            foto = "/immagini/dell alienware m16 r2.jpg"
+        elif "z2" in mod_low:
+            foto = "/immagini/hp workstation z2.jpg"
+        elif "z4" in mod_low:
+            foto = "/immagini/hp workstation z4 g5.jpg"
+        elif "pro mini" in mod_low:
+            foto = "/immagini/hp pro mini 400 g9.jpg"
+        elif "tactical" in mod_low:
+            foto = "/immagini/Tactical Table.jpg"
 
-            c.execute("""
-                INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                cespite_code,
-                d["seriale"],
-                d["modello"],
-                d["locazione"],
-                "30/09/2026",
-                d["account"] or "Demo Showroom",
-                d["pwd"] or "",
-                "Windows 11 Pro" if "Pro" in d["software"] else "Windows 11",
-                f"Asset censito - {d['tipologia']}",
-                d["note"],
-                "RDA-CENSIMENTO-2026",
-                foto
-            ))
-        conn.commit()
-    else:
-        # Se c'erano già record, controlla se mancano quelli dell'Excel e inseriscili
-        c.execute("SELECT seriale FROM inventario")
-        esistenti = set((r["seriale"] or "").strip().upper() for r in c.fetchall())
-        prog = count_inv + 1
-        for s, d in dispositivi_unici.items():
-            if s not in esistenti:
-                c.execute("""
-                    INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    f"DIR{prog:04d}",
-                    d["seriale"],
-                    d["modello"],
-                    d["locazione"],
-                    "30/09/2026",
-                    d["account"] or "Demo Showroom",
-                    d["pwd"] or "",
-                    "Windows 11 Pro" if "Pro" in d["software"] else "Windows 11",
-                    f"Asset censito - {d['tipologia']}",
-                    d["note"],
-                    "RDA-CENSIMENTO-2026",
-                    ""
-                ))
-                prog += 1
-        conn.commit()
-
+        c.execute("""
+            INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            cespite_code,
+            d["seriale"],
+            d["modello"],
+            d["locazione"],
+            "30/09/2026",
+            d["account"] or "Demo Showroom",
+            d["pwd"] or "",
+            "Windows 11 Pro" if "Pro" in d["software"] else "Windows 11",
+            f"Asset censito - {d['tipologia']}",
+            d["note"],
+            "RDA-CENSIMENTO-2026",
+            foto
+        ))
+    conn.commit()
     conn.close()
+
+def init_db():
+    conn = get_db()
+    c = conn.cursor()
+    # Verifica se le tabelle esistono e hanno dati
+    try:
+        c.execute("SELECT COUNT(*) FROM inventario")
+        count_inv = c.fetchone()[0]
+    except sqlite3.OperationalError:
+        count_inv = 0
+    conn.close()
+
+    if count_inv == 0:
+        esegui_popolamento()
 
 init_db()
 
@@ -210,6 +189,12 @@ class LicenzaModel(BaseModel):
 @app.get("/")
 def home():
     return FileResponse("index.html")
+
+# ENDPOINT DI FORZATURA / RIPRISTINO IMMEDIATO
+@app.get("/reset_db")
+def reset_db():
+    esegui_popolamento()
+    return {"status": "Database ripopolato con successo!", "macchine_inserite": 17, "licenze_inserite": len(DATI_CENSIMENTO)}
 
 @app.get("/cerca")
 def cerca(testo: str = ""):
