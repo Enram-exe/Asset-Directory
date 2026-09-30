@@ -176,17 +176,18 @@ def init_db():
     """)
     conn.commit()
 
-    # Ricarica licenze applicative pulite
-    c.execute("DELETE FROM licenze")
-    for d in LICENZE_APPLICATIVE:
-        c.execute("""
-            INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            d["seriale_macchina"].strip(), d["nome_software"], d["tipologia"], d["tipo_licenza"],
-            d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]
-        ))
-    conn.commit()
+    # Inizializza licenze applicative se la tabella è vuota
+    c.execute("SELECT COUNT(*) FROM licenze")
+    if c.fetchone()[0] == 0:
+        for d in LICENZE_APPLICATIVE:
+            c.execute("""
+                INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                d["seriale_macchina"].strip(), d["nome_software"], d["tipologia"], d["tipo_licenza"],
+                d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]
+            ))
+        conn.commit()
 
     # Riallinea all'intero catalogo dei 101 dispositivi
     c.execute("SELECT COUNT(*) FROM inventario")
@@ -267,7 +268,7 @@ def cerca(testo: str = ""):
         licenze = []
         if ser:
             lic_rows = c.execute(
-                "SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(?))", 
+                "SELECT id, seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(?))", 
                 (ser,)
             ).fetchall()
             licenze = [dict(lr) for lr in lic_rows]
@@ -368,7 +369,7 @@ def salva_licenza(licenza: LicenzaModel, auth_user: Optional[str] = Header(None)
     verifica_admin(auth_user, auth_pass)
     conn = get_db()
     c = conn.cursor()
-    
+
     if licenza.id:
         c.execute("""
             UPDATE licenze SET
