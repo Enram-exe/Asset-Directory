@@ -6,9 +6,6 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional
 
-# Importa i 77 dispositivi e le licenze applicative verificate dai tre Excel
-from catalog_data import CATALOGO_COMPLETO, LICENZE_APPLICATIVE
-
 app = FastAPI()
 
 DB_NAME = "inventario.db"
@@ -19,14 +16,127 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
+# Licenze applicative pure (ZERO Sistemi Operativi)
+LICENZE_APPLICATIVE = [
+    {
+        "seriale_macchina": "8CC4102W27",
+        "nome_software": "Microsoft Office",
+        "tipologia": "Produttività / Office Suite",
+        "tipo_licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
+        "modello_macchina": "HP Pro Mini 400 G9 (Unità 1)",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 1 (demoelettra1234@gmail.com)",
+        "password": "Marketing2025 (in vigore dal 28/05/2025; prec. DDRRoma1927)",
+        "note": "Postazione mobile configurata per evento ICE / Siracusa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "seriale_macchina": "8CC4102W28",
+        "nome_software": "Microsoft Office",
+        "tipologia": "Produttività / Office Suite",
+        "tipo_licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
+        "modello_macchina": "HP Pro Mini 400 G9 (Unità 2)",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 2 (demoelettra1234@gmail.com)",
+        "password": "Marketing2025 (in vigore dal 28/05/2025; prec. DDRRoma1927)",
+        "note": "Postazione mobile configurata per evento ICE / Siracusa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "seriale_macchina": "8CC4102W27",
+        "nome_software": "Scudo Cyber",
+        "tipologia": "Sicurezza / Endpoint Security",
+        "tipo_licenza": "Licenza Proprietaria Leonardo Cyber Security",
+        "modello_macchina": "HP Pro Mini 400 G9 (Unità 1)",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 1",
+        "password": "N/A (Servizio di sicurezza gestito)",
+        "note": "Protezione e sicurezza per postazione dimostrativa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "seriale_macchina": "8CC4102W28",
+        "nome_software": "Scudo Cyber",
+        "tipologia": "Sicurezza / Endpoint Security",
+        "tipo_licenza": "Licenza Proprietaria Leonardo Cyber Security",
+        "modello_macchina": "HP Pro Mini 400 G9 (Unità 2)",
+        "locazione": "Siracusa (Evento ICE)",
+        "account": "Demo 2",
+        "password": "N/A (Servizio di sicurezza gestito)",
+        "note": "Protezione e sicurezza per postazione dimostrativa",
+        "fonte": "Note Tecniche Andrea"
+    },
+    {
+        "seriale_macchina": "CZC4027KWK",
+        "nome_software": "CyberSolution + Codex",
+        "tipologia": "Suite Dimostrativa / Cyber",
+        "tipo_licenza": "Licenza Suite CyberSolution / Codex",
+        "modello_macchina": "HP Z2 SFF G9 Workstation",
+        "locazione": "Roma",
+        "account": "Service 02",
+        "password": "Leonardo.1",
+        "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)",
+        "fonte": "Packing List CYBER / Note Andrea"
+    },
+    {
+        "seriale_macchina": "S3ARAC001903P8B",
+        "nome_software": "Cyber Solution (Client)",
+        "tipologia": "Applicativo Client / Cyber",
+        "tipo_licenza": "Licenza Client Cyber Solution",
+        "modello_macchina": "ASUS NUC 13 i7 (NUC13ANH)",
+        "locazione": "Roma",
+        "account": "DemoRM03",
+        "password": "Leonardo.1",
+        "note": "Cybertech 2025 (set-ott 2025)",
+        "fonte": "Packing List CYBER / Note Andrea"
+    },
+    {
+        "seriale_macchina": "00031",
+        "nome_software": "GenesiX Client",
+        "tipologia": "Applicativo Tattico Touchscreen",
+        "tipo_licenza": "Licenza Client Piattaforma GenesiX",
+        "modello_macchina": "Tactical Table (Tavolo Tattico Touch)",
+        "locazione": "Roma",
+        "account": "GenesiX Client",
+        "password": "N/A (Autologin / Client dedicato)",
+        "note": "Software client dimostrativo per tavolo tattico GenesiX",
+        "fonte": "Packing List CYBER"
+    },
+    {
+        "seriale_macchina": "RBMRCG006602FJC",
+        "nome_software": "MCX Client (Mission Critical Services)",
+        "tipologia": "Comunicazioni Mission-Critical",
+        "tipo_licenza": "Licenza Client MCX / MCPTT",
+        "modello_macchina": "ASUS Mini PC PN64-E1-B",
+        "locazione": "Roma",
+        "account": "MCX Client",
+        "password": "",
+        "note": "Client per servizi voce/video mission critical on cloud",
+        "fonte": "Packing List CYBER"
+    },
+    {
+        "seriale_macchina": "BTDN838003V5",
+        "nome_software": "Dispatcher MCCR",
+        "tipologia": "Centrale Operativa Radio",
+        "tipo_licenza": "Licenza Centrale di Controllo Dispatcher MCCR",
+        "modello_macchina": "Intel NUC kit",
+        "locazione": "Roma",
+        "account": "Dispatcher MCCR",
+        "password": "",
+        "note": "Postazione di dispacciamento e controllo reti radio",
+        "fonte": "Packing List CYBER"
+    }
+]
+
 def get_db():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
-def sincronizza_database():
+def init_db():
     conn = get_db()
     c = conn.cursor()
+    # Crea la tabella inventario SOLO SE NON ESISTE (non cancella nulla)
     c.execute("""
         CREATE TABLE IF NOT EXISTS inventario (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -44,6 +154,7 @@ def sincronizza_database():
             foto_url TEXT
         )
     """)
+    # Crea la tabella licenze
     c.execute("""
         CREATE TABLE IF NOT EXISTS licenze (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,38 +172,20 @@ def sincronizza_database():
     """)
     conn.commit()
 
-    # Ricarica licenze applicative reali (nessun OS)
+    # Ricarica solo le licenze software senza MAI toccare inventario
     c.execute("DELETE FROM licenze")
     for d in LICENZE_APPLICATIVE:
-        ser = (d.get("seriale_macchina") or "").strip()
         c.execute("""
             INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            ser, d.get("nome_software", ""), d.get("tipologia", ""), d.get("tipo_licenza", ""),
-            d.get("modello_macchina", ""), d.get("locazione", ""), d.get("account", ""),
-            d.get("password", ""), d.get("note", ""), d.get("fonte", "")
+            d["seriale_macchina"].strip(), d["nome_software"], d["tipologia"], d["tipo_licenza"],
+            d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]
         ))
-
-    # Controllo inventario hardware: se vuoto o parziale, importa l'intero catalogo dei 77 beni
-    c.execute("SELECT COUNT(*) FROM inventario")
-    count_inv = c.fetchone()[0]
-
-    if count_inv == 0:
-        for a in CATALOGO_COMPLETO:
-            c.execute("""
-                INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                a.get("cespite", ""), a.get("seriale", ""), a.get("modello", ""), a.get("ubicazione", ""),
-                a.get("ultima_rilevazione", ""), a.get("utente", ""), a.get("password", ""), a.get("os", ""),
-                a.get("specifiche", ""), a.get("destinazione", ""), a.get("rda", ""), a.get("foto_url", "")
-            ))
     conn.commit()
     conn.close()
 
-# Inizializza all'avvio
-sincronizza_database()
+init_db()
 
 def verifica_admin(auth_user: Optional[str], auth_pass: Optional[str]):
     if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
@@ -130,12 +223,12 @@ class LicenzaModel(BaseModel):
 def home():
     return FileResponse("index.html")
 
-# Servizio immagini (cerca sia nella root che in /immagini)
-@app.get("/{nome_foto:path}")
-def servi_risorse(nome_foto: str):
-    if os.path.exists(nome_foto):
-        return FileResponse(nome_foto)
-    p_img = os.path.join(IMG_DIR, nome_foto)
+# Cerca immagini sia nella cartella root che in /immagini
+@app.get("/{nome_file:path}")
+def servi_file_statici(nome_file: str):
+    if os.path.exists(nome_file):
+        return FileResponse(nome_file)
+    p_img = os.path.join(IMG_DIR, nome_file)
     if os.path.exists(p_img):
         return FileResponse(p_img)
     raise HTTPException(status_code=404)
@@ -144,14 +237,10 @@ def servi_risorse(nome_foto: str):
 def cerca(testo: str = ""):
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT COUNT(*) FROM inventario")
-    if c.fetchone()[0] == 0:
-        sincronizza_database()
-
     query = """
         SELECT * FROM inventario
         WHERE cespite LIKE ? OR seriale LIKE ? OR modello LIKE ? OR ubicazione LIKE ? OR utente LIKE ?
-        ORDER BY id ASC
+        ORDER BY id DESC
     """
     param = f"%{testo}%"
     rows = c.execute(query, (param, param, param, param, param)).fetchall()
