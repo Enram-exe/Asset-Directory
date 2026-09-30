@@ -6,11 +6,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional
 
+# Importa i 77 dispositivi e le licenze applicative verificate dai tre Excel
+from catalog_data import CATALOGO_COMPLETO, LICENZE_APPLICATIVE
+
 app = FastAPI()
 
 DB_NAME = "inventario.db"
-
-# Monta sia la cartella corrente che immagini per non perdere mai le foto
 IMG_DIR = "immagini"
 os.makedirs(IMG_DIR, exist_ok=True)
 app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
@@ -18,25 +19,12 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-# Licenze Applicative dal Censimento (SOLO software, ZERO Sistemi Operativi)
-LICENZE_APPLICATIVE = [
-    {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
-    {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
-    {"software": "Scudo Cyber", "tipologia": "Sicurezza / Endpoint Security", "licenza": "Licenza Proprietaria Leonardo Cyber Security", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1", "pwd": "N/A (Servizio gestito)", "note": "Protezione e sicurezza per postazione dimostrativa", "fonte": "Note Tecniche Andrea"},
-    {"software": "Scudo Cyber", "tipologia": "Sicurezza / Endpoint Security", "licenza": "Licenza Proprietaria Leonardo Cyber Security", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2", "pwd": "N/A (Servizio gestito)", "note": "Protezione e sicurezza per postazione dimostrativa", "fonte": "Note Tecniche Andrea"},
-    {"software": "CyberSolution + Codex", "tipologia": "Suite Dimostrativa / Cyber", "licenza": "Licenza Suite CyberSolution / Codex", "modello": "HP Z2 SFF G9 Workstation", "seriale": "CZC4027KWK", "locazione": "Roma", "account": "Service 02", "pwd": "Leonardo.1", "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)", "fonte": "Packing List CYBER / Note Andrea"},
-    {"software": "Cyber Solution (Client)", "tipologia": "Applicativo / Client Cyber", "licenza": "Licenza Client Cyber Solution", "modello": "ASUS NUC 13 i7 (NUC13ANH)", "seriale": "S3ARAC001903P8B", "locazione": "Roma", "account": "Demo", "pwd": "-", "note": "Client per dimostrazioni Cyber Solution", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "GenesiX Client", "tipologia": "Piattaforma C2 / Simulazione", "licenza": "Licenza GenesiX Client / Leonardo", "modello": "Tactical Table (Tavolo Tattico Touch)", "seriale": "00031", "locazione": "Roma", "account": "tactical", "pwd": "-", "note": "Applicativo di controllo tattico interattivo", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "MCX Client (Mission Critical Services)", "tipologia": "Comunicazioni Critiche / MCPTT", "licenza": "Licenza Client MCX Leonardo", "modello": "ASUS Mini PC PN64-E1-B", "seriale": "RBMRCG006602FJC", "locazione": "Roma", "account": "Operator 1", "pwd": "-", "note": "Postazione dimostrativa servizi MCX / Push-to-Talk", "fonte": "Showroom Roma / Note Andrea"},
-    {"software": "Dispatcher MCCR", "tipologia": "Centrale Operativa / Dispatching", "licenza": "Licenza Dispatcher MCCR Leonardo", "modello": "Intel NUC kit", "seriale": "BTDN838003V5", "locazione": "Roma", "account": "Dispatcher", "pwd": "-", "note": "Console operatore per dispatching comunicazioni radio/IP", "fonte": "Showroom Roma / Note Andrea"}
-]
-
 def get_db():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
-def init_db():
+def sincronizza_database():
     conn = get_db()
     c = conn.cursor()
     c.execute("""
@@ -73,19 +61,38 @@ def init_db():
     """)
     conn.commit()
 
-    # Ricarica solo le licenze applicative senza mai toccare inventario
+    # Ricarica licenze applicative reali (nessun OS)
     c.execute("DELETE FROM licenze")
     for d in LICENZE_APPLICATIVE:
+        ser = (d.get("seriale_macchina") or "").strip()
         c.execute("""
             INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
+            ser, d.get("nome_software", ""), d.get("tipologia", ""), d.get("tipo_licenza", ""),
+            d.get("modello_macchina", ""), d.get("locazione", ""), d.get("account", ""),
+            d.get("password", ""), d.get("note", ""), d.get("fonte", "")
         ))
+
+    # Controllo inventario hardware: se vuoto o parziale, importa l'intero catalogo dei 77 beni
+    c.execute("SELECT COUNT(*) FROM inventario")
+    count_inv = c.fetchone()[0]
+
+    if count_inv == 0:
+        for a in CATALOGO_COMPLETO:
+            c.execute("""
+                INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                a.get("cespite", ""), a.get("seriale", ""), a.get("modello", ""), a.get("ubicazione", ""),
+                a.get("ultima_rilevazione", ""), a.get("utente", ""), a.get("password", ""), a.get("os", ""),
+                a.get("specifiche", ""), a.get("destinazione", ""), a.get("rda", ""), a.get("foto_url", "")
+            ))
     conn.commit()
     conn.close()
 
-init_db()
+# Inizializza all'avvio
+sincronizza_database()
 
 def verifica_admin(auth_user: Optional[str], auth_pass: Optional[str]):
     if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
@@ -123,12 +130,12 @@ class LicenzaModel(BaseModel):
 def home():
     return FileResponse("index.html")
 
-# Endpoint per servire immagini caricate nella cartella principale del repo
-@app.get("/foto/{nome_file}")
-def servi_foto(nome_file: str):
-    if os.path.exists(nome_file):
-        return FileResponse(nome_file)
-    p_img = os.path.join(IMG_DIR, nome_file)
+# Servizio immagini (cerca sia nella root che in /immagini)
+@app.get("/{nome_foto:path}")
+def servi_risorse(nome_foto: str):
+    if os.path.exists(nome_foto):
+        return FileResponse(nome_foto)
+    p_img = os.path.join(IMG_DIR, nome_foto)
     if os.path.exists(p_img):
         return FileResponse(p_img)
     raise HTTPException(status_code=404)
@@ -137,10 +144,14 @@ def servi_foto(nome_file: str):
 def cerca(testo: str = ""):
     conn = get_db()
     c = conn.cursor()
+    c.execute("SELECT COUNT(*) FROM inventario")
+    if c.fetchone()[0] == 0:
+        sincronizza_database()
+
     query = """
         SELECT * FROM inventario
         WHERE cespite LIKE ? OR seriale LIKE ? OR modello LIKE ? OR ubicazione LIKE ? OR utente LIKE ?
-        ORDER BY id DESC
+        ORDER BY id ASC
     """
     param = f"%{testo}%"
     rows = c.execute(query, (param, param, param, param, param)).fetchall()
