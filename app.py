@@ -16,7 +16,6 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-# 1. CATALOGO COMPLETO DISPOSITIVI (Hardware + Asset)
 CATALOGO_ASSET_INIZIALI = [
     {
         "cespite": "8031000001",
@@ -258,7 +257,6 @@ CATALOGO_ASSET_INIZIALI = [
     }
 ]
 
-# 2. SOLO LE VERE LICENZE APPLICATIVE (ZERO SISTEMI OPERATIVI)
 LICENZE_APPLICATIVE = [
     {
         "software": "Microsoft Office",
@@ -375,7 +373,7 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-def init_db():
+def assicura_dati():
     conn = get_db()
     c = conn.cursor()
     c.execute("""
@@ -410,19 +408,8 @@ def init_db():
             fonte TEXT
         )
     """)
-    conn.commit()
-
-    # Ricarica forzata licenze software reali
-    c.execute("DELETE FROM licenze")
-    for d in LICENZE_APPLICATIVE:
-        c.execute("""
-            INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
-        ))
-
-    # Controllo inventario: se è vuoto, inserisci tutti i beni
+    
+    # Se mancano beni nell'inventario, inseriscili al volo
     c.execute("SELECT COUNT(*) FROM inventario")
     if c.fetchone()[0] == 0:
         for a in CATALOGO_ASSET_INIZIALI:
@@ -434,10 +421,22 @@ def init_db():
                 a["utente"], a["password"], a["os"], a["specifiche"], a["destinazione"], a["rda"], a["foto_url"]
             ))
 
+    # Allinea le licenze applicative
+    c.execute("SELECT COUNT(*) FROM licenze")
+    if c.fetchone()[0] == 0:
+        for d in LICENZE_APPLICATIVE:
+            c.execute("""
+                INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
+            ))
+
     conn.commit()
     conn.close()
 
-init_db()
+# Eseguiamo all'avvio
+assicura_dati()
 
 def verifica_admin(auth_user: Optional[str], auth_pass: Optional[str]):
     if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
@@ -477,6 +476,7 @@ def home():
 
 @app.get("/cerca")
 def cerca(testo: str = ""):
+    assicura_dati()  # Garantisce il popolamento a ogni chiamata se vuoto
     conn = get_db()
     c = conn.cursor()
     query = """
