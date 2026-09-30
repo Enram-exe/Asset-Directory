@@ -375,7 +375,7 @@
                 ${loggedUser ? `
                   <div class="flex flex-wrap items-center gap-1.5 self-end md:self-center">
                     <button onclick='assegnaANuovoDispositivo(${JSON.stringify(lic)})' class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">➕ Assegna a nuovo</button>
-                    <button onclick='assegnaA Esistente(${lic.id})' class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">🔗 Assegna a esistente</button>
+                    <button onclick='assegnaAEsistente(${lic.id})' class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">🔗 Assegna a esistente</button>
                     <button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">✏️ Modifica</button>
                     <button onclick="eliminaLicenzaSingola(${lic.id}, true)" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">🗑 Elimina</button>
                   </div>
@@ -394,7 +394,7 @@
       }
     }
 
-    async function assegnaA Esistente(licenzaId) {
+    async function assegnaAEsistente(licenzaId) {
       const seriale = prompt("Inserisci il Seriale (S/N) del dispositivo esistente a cui collegare la licenza:");
       if (!seriale || !seriale.trim()) return;
 
