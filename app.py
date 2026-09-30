@@ -16,7 +16,249 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-# ESCLUSIVAMENTE software applicativi/suite (NESSUN SISTEMA OPERATIVO)
+# 1. CATALOGO COMPLETO DISPOSITIVI (Hardware + Asset)
+CATALOGO_ASSET_INIZIALI = [
+    {
+        "cespite": "8031000001",
+        "seriale": "CZC4027KWK",
+        "modello": "HP Workstation Z2 Desktop (Z2 mini G9)",
+        "ubicazione": "MAGAZZINO LAURENTINA",
+        "ultima_rilevazione": "29/09/2026 16:57",
+        "utente": "Service 02",
+        "password": "Leonardo.1",
+        "os": "Win 11 Pro 23H2",
+        "specifiche": "i7-13700, 32GB RAM, SSD 477GB, nVidia T1000 8GB",
+        "destinazione": "Cybertech 2024 Roma",
+        "rda": "Note Andrea",
+        "foto_url": "/immagini/hp workstation z2.jpg"
+    },
+    {
+        "cespite": "DIR0002",
+        "seriale": "CZC4027KWJ",
+        "modello": "HP Workstation Z2 Desktop (2/3)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Local Admin",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Pro 23H2",
+        "specifiche": "Workstation CAD/Demo",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": "/immagini/hp workstation z2.jpg"
+    },
+    {
+        "cespite": "DIR0003",
+        "seriale": "CZC3118DC4",
+        "modello": "HP Workstation Z2 Desktop (3/3)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Local Admin",
+        "password": "Leonardo.1",
+        "os": "Windows 10 Pro / Enterprise",
+        "specifiche": "Workstation Demo",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": "/immagini/hp workstation z2.jpg"
+    },
+    {
+        "cespite": "DIR0004",
+        "seriale": "CZC4317KVK",
+        "modello": "HP Workstation Z4 G5 minitower (1/2)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Local Admin",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Pro Workstation 23H2",
+        "specifiche": "High-end compute node",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-LEONARDO-2026",
+        "foto_url": "/immagini/hp workstation z4 g5.jpg"
+    },
+    {
+        "cespite": "DIR0005",
+        "seriale": "CZC4317KVJ",
+        "modello": "HP Workstation Z4 G5 minitower (2/2)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Local Admin",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Pro Workstation 23H2",
+        "specifiche": "High-end compute node",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-LEONARDO-2026",
+        "foto_url": "/immagini/hp workstation z4 g5.jpg"
+    },
+    {
+        "cespite": "DIR0006",
+        "seriale": "8CC4102W27",
+        "modello": "HP Pro Mini 400 G9 (Unità 1)",
+        "ubicazione": "Siracusa (Evento ICE)",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Demo 1",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Pro",
+        "specifiche": "Postazione mobile ICE",
+        "destinazione": "Postazione mobile evento ICE Siracusa",
+        "rda": "RDA-EVENTI",
+        "foto_url": "/immagini/hp pro mini 400 g9.jpg"
+    },
+    {
+        "cespite": "DIR0007",
+        "seriale": "8CC4102W28",
+        "modello": "HP Pro Mini 400 G9 (Unità 2)",
+        "ubicazione": "Siracusa (Evento ICE)",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Demo 2",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Pro",
+        "specifiche": "Postazione mobile ICE",
+        "destinazione": "Postazione mobile evento ICE Siracusa",
+        "rda": "RDA-EVENTI",
+        "foto_url": "/immagini/hp pro mini 400 g9.jpg"
+    },
+    {
+        "cespite": "DIR0008",
+        "seriale": "HYQMF64",
+        "modello": "Notebook Dell Alienware M16 R2",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Alienware",
+        "password": "Leonardo.1",
+        "os": "Windows 11",
+        "specifiche": "Intel Core Ultra 9, RTX 4070, 32GB RAM",
+        "destinazione": "Gaming Workstation Demo",
+        "rda": "RDA-LEONARDO-2026",
+        "foto_url": "/immagini/dell alienware m16 r2.jpg"
+    },
+    {
+        "cespite": "DIR0009",
+        "seriale": "00031",
+        "modello": "Tactical Table (Tavolo Tattico Touch)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "tactical",
+        "password": "-",
+        "os": "Windows 11 Pro",
+        "specifiche": "Schermo multi-touch 55 pollici interattivo",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-TACTICAL",
+        "foto_url": "/immagini/Tactical Table.jpg"
+    },
+    {
+        "cespite": "DIR0010",
+        "seriale": "RBMRCG006602FJC",
+        "modello": "ASUS Mini PC PN64-E1-B",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Operator 1",
+        "password": "-",
+        "os": "Windows 11 Pro",
+        "specifiche": "Mini PC Mission Critical",
+        "destinazione": "Postazione dimostrativa servizi MCX",
+        "rda": "RDA-MCX",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0011",
+        "seriale": "RBMRCG006527BU8",
+        "modello": "ASUS Mini PC PN64-E1",
+        "ubicazione": "Chieti (Showroom)",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "User",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Home",
+        "specifiche": "Mini PC Showroom",
+        "destinazione": "Showroom Chieti",
+        "rda": "RDA-CHIETI",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0012",
+        "seriale": "BTDN838003V5",
+        "modello": "Intel NUC kit",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Dispatcher",
+        "password": "-",
+        "os": "Windows 11 Pro",
+        "specifiche": "Console Dispatcher Centrale Radio/IP",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-MCCR",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0013",
+        "seriale": "S3ARAC001903P8B",
+        "modello": "ASUS NUC 13 i7 (NUC13AHN - 1/5)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "Demo",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Home",
+        "specifiche": "Core i7 13th gen, 16GB RAM",
+        "destinazione": "Showroom Roma / Cyber Solution Client",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0014",
+        "seriale": "S3ARAC001885RJN",
+        "modello": "ASUS NUC 13 i7 (NUC13AHN - 2/5)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "User",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Home",
+        "specifiche": "Core i7 13th gen, 16GB RAM",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0015",
+        "seriale": "S3ARAC00190079F",
+        "modello": "ASUS NUC 13 i7 (NUC13AHN - 3/5)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "User",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Home",
+        "specifiche": "Core i7 13th gen, 16GB RAM",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0016",
+        "seriale": "S3ARAC001875R6J",
+        "modello": "ASUS NUC 13 i7 (NUC13AHN - 4/5)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "User",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Home",
+        "specifiche": "Core i7 13th gen, 16GB RAM",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": ""
+    },
+    {
+        "cespite": "DIR0017",
+        "seriale": "S3ARAC001904CBX",
+        "modello": "ASUS NUC 13 i7 (NUC13AHN - 5/5)",
+        "ubicazione": "Roma",
+        "ultima_rilevazione": "30/09/2026",
+        "utente": "User",
+        "password": "Leonardo.1",
+        "os": "Windows 11 Home",
+        "specifiche": "Core i7 13th gen, 16GB RAM",
+        "destinazione": "Showroom Roma",
+        "rda": "RDA-SHOWROOM",
+        "foto_url": ""
+    }
+]
+
+# 2. SOLO LE VERE LICENZE APPLICATIVE (ZERO SISTEMI OPERATIVI)
 LICENZE_APPLICATIVE = [
     {
         "software": "Microsoft Office",
@@ -170,7 +412,7 @@ def init_db():
     """)
     conn.commit()
 
-    # Ricarica solo le vere licenze software applicative (ignora OS)
+    # Ricarica forzata licenze software reali
     c.execute("DELETE FROM licenze")
     for d in LICENZE_APPLICATIVE:
         c.execute("""
@@ -179,6 +421,19 @@ def init_db():
         """, (
             d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
         ))
+
+    # Controllo inventario: se è vuoto, inserisci tutti i beni
+    c.execute("SELECT COUNT(*) FROM inventario")
+    if c.fetchone()[0] == 0:
+        for a in CATALOGO_ASSET_INIZIALI:
+            c.execute("""
+                INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                a["cespite"], a["seriale"], a["modello"], a["ubicazione"], a["ultima_rilevazione"],
+                a["utente"], a["password"], a["os"], a["specifiche"], a["destinazione"], a["rda"], a["foto_url"]
+            ))
+
     conn.commit()
     conn.close()
 
