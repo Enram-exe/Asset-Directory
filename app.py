@@ -176,9 +176,12 @@ def init_db():
     """)
     conn.commit()
 
-    c.execute("SELECT COUNT(*) FROM licenze")
-    if c.fetchone()[0] == 0:
-        for d in LICENZE_APPLICATIVE:
+    for d in LICENZE_APPLICATIVE:
+        existing = c.execute(
+            "SELECT id FROM licenze WHERE TRIM(UPPER(nome_software)) = TRIM(UPPER(?)) AND TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(?))",
+            (d["nome_software"], d["seriale_macchina"])
+        ).fetchone()
+        if not existing:
             c.execute("""
                 INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -186,7 +189,7 @@ def init_db():
                 d["seriale_macchina"].strip(), d["nome_software"], d["tipologia"], d["tipo_licenza"],
                 d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]
             ))
-        conn.commit()
+    conn.commit()
 
     c.execute("SELECT COUNT(*) FROM inventario")
     if c.fetchone()[0] < len(TUTTI_I_DISPOSITIVI):
@@ -243,6 +246,10 @@ class LicenzaModel(BaseModel):
     note: Optional[str] = ""
     fonte: Optional[str] = ""
 
+class AssegnaLicenzaModel(BaseModel):
+    licenza_id: int
+    seriale_esistente: str
+
 @app.get("/")
 def home():
     return FileResponse("index.html")
@@ -283,6 +290,22 @@ def piattaforme_globali():
     res = [dict(r) for r in rows]
     conn.close()
     return res
+
+@app.post("/assegna_licenza_esistente")
+def assegna_licenza_esistente(data: AssegnaLicenzaModel, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
+    verifica_admin(auth_user, auth_pass)
+    conn = get_db()
+    c = conn.cursor()
+    
+    dev = c.execute("SELECT seriale FROM inventario WHERE TRIM(UPPER(seriale)) = TRIM(UPPER(?))", (data.seriale_esistente,)).fetchone()
+    if not dev:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Seriale dispositivo non trovato in inventario")
+    
+    c.execute("UPDATE licenze SET seriale_macchina = ? WHERE id = ?", (data.seriale_esistente.strip(), data.licenza_id))
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
 
 @app.get("/prossimo_cespite")
 def prossimo_cespite():
