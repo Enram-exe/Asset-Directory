@@ -215,16 +215,16 @@
           <input id="licSeriale" type="text" class="w-full border rounded px-3 py-1.5 font-mono" placeholder="Es. CZC4027KWK">
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-700">Nome Software / Suite / OS *</label>
-          <input id="licNome" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. CyberSolution + Codex">
+          <label class="text-xs font-semibold text-slate-700">Nome Software / Suite Applicativa *</label>
+          <input id="licNome" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. CyberSolution + Codex, Scudo Cyber">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Tipologia Software</label>
-          <input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Suite Dimostrativa / Cyber">
+          <input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Suite Dimostrativa / Cyber, Endpoint Security">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Tipo Licenza / Codice Licenza</label>
-          <input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Licenza Suite CyberSolution / Codex">
+          <input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Licenza Proprietaria Leonardo, Account Office">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -238,11 +238,11 @@
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Note Operative / Contesto d'Uso</label>
-          <textarea id="licNote" class="w-full border rounded px-3 py-1.5 text-xs h-16" placeholder="Dettagli e configurazioni"></textarea>
+          <textarea id="licNote" class="w-full border rounded px-3 py-1.5 text-xs h-16" placeholder="Dettagli e configurazioni d'uso"></textarea>
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700">Fonte Documentale</label>
-          <input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs" placeholder="Es. Packing List CYBER / Note Andrea">
+          <input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs" placeholder="Es. Note Tecniche / Packing List">
         </div>
       </div>
 
@@ -396,7 +396,7 @@
           }, 50);
         }
       } catch (e) {
-        cont.innerHTML = "<p class='text-red-500 text-center py-4'>Errore: verifica che il server Python sia in esecuzione.</p>";
+        cont.innerHTML = "<p class='text-red-500 text-center py-4'>Errore di connessione al server.</p>";
       }
     }
 
@@ -519,7 +519,7 @@
                     <button onclick='openLicenzaModalPerSeriale("${item.seriale || ''}")' class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 px-2.5 py-1 rounded font-semibold border border-purple-200 shadow-sm transition">+ Licenza</button>
                     <button onclick='duplicaAsset(${JSON.stringify(item)})' class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded font-semibold border border-indigo-200 shadow-sm transition">📑 Duplica</button>
                     <button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded font-semibold border shadow-sm transition">✏️ Modifica</button>
-                    <button onclick='eliminaAsset(${item.id}, "${item.modello.replace(/"/g, '&quot;')}")' class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded font-semibold border border-rose-200 shadow-sm transition">🗑️️ Elimina</button>
+                    <button onclick='eliminaAsset(${item.id}, "${item.modello.replace(/"/g, '&quot;')}")' class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded font-semibold border border-rose-200 shadow-sm transition">🗑 Elimina</button>
                   </div>
                 ` : ''}
               </div>
@@ -537,7 +537,8 @@
                 ${item.password ? `<span class="ml-3 text-slate-500 font-mono">| Pwd: ${item.password}</span>` : ''}
               </div>
 
-              <!-- TENDINA LICENZE PRODOTTO -->
+              <!-- TENDINA LICENZE PRODOTTO: VISIBILE SOLO SE CI SONO LICENZE REALI -->
+              ${numLicenze > 0 ? `
               <div class="mt-3 border-t border-slate-100 pt-2">
                 <button onclick="toggleTendinaLicenze(${item.id})" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
                   <span>📜 Visualizza licenza prodotto</span>
@@ -546,9 +547,7 @@
                 </button>
 
                 <div id="tendina-licenze-${item.id}" class="hidden mt-3 bg-gradient-to-br from-slate-50 to-indigo-50/30 rounded-xl p-3.5 border border-indigo-100 shadow-sm space-y-3">
-                  ${numLicenze === 0 ? `
-                    <p class="text-xs text-slate-500 italic">Nessun software o licenza registrato per il seriale <strong>${item.seriale || 'non specificato'}</strong>.</p>
-                  ` : (item.licenze || []).map(lic => `
+                  ${(item.licenze || []).map(lic => `
                     <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-xs relative">
                       <div class="flex justify-between items-start">
                         <div>
@@ -574,6 +573,7 @@
                   `).join("")}
                 </div>
               </div>
+              ` : ''}
 
             </div>
           </div>
