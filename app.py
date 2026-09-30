@@ -17,7 +17,6 @@ ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
 TUTTI_I_DISPOSITIVI = [
-    # --- BENI ASSETTIZZATI UFFICIALI (LEONARDO 8031...) ---
     {"cespite": "8031000000", "seriale": "CZC4317KVK", "modello": "HP Workstation Z4 G5 (Minitower)", "ubicazione": "Laurentina", "ultima_rilevazione": "29/09/2026", "utente": "DemoRM", "password": "Leonardo.1", "os": "Win 11 Pro Workstation 23H2", "specifiche": "Xeon w3-2423, 32GB RAM, SSD 477+477GB, RTX A4000 32GB", "destinazione": "Workstation Cybertech 2024", "rda": "RDA 3100139811", "foto_url": "/HP Workstation Z4 G5 (Minitower).jpg"},
     {"cespite": "8031000002", "seriale": "CZC4317KVJ", "modello": "HP Workstation Z4 G5 (Minitower)", "ubicazione": "Laurentina", "ultima_rilevazione": "29/09/2026", "utente": "DemoRM1", "password": "Leonardo.1", "os": "Win 11 Pro Workstation 23H2", "specifiche": "Xeon w3-2423, 32GB RAM, SSD 477+477GB, RTX A4000 32GB", "destinazione": "Workstation Cybertech 2024", "rda": "RDA 3100139811", "foto_url": "/HP Workstation Z4 G5 (Minitower).jpg"},
     {"cespite": "8031000001", "seriale": "CZC4027KWK", "modello": "HP Workstation Z2 Desktop (Z2 mini G9)", "ubicazione": "Laurentina", "ultima_rilevazione": "29/09/2026", "utente": "Service 02", "password": "Leonardo.1", "os": "Win 11 Pro 23H2", "specifiche": "i7-13700, 32GB RAM, SSD 477GB, nVidia T1000 8GB", "destinazione": "Cybertech 2024 Roma", "rda": "Note Andrea", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
@@ -57,8 +56,6 @@ TUTTI_I_DISPOSITIVI = [
     {"cespite": "8031000020", "seriale": "", "modello": "Monitor Touch ProLite TF5539AS-B1AG", "ubicazione": "Laurentina", "ultima_rilevazione": "29/09/2026", "utente": "/", "password": "/", "os": "", "specifiche": "Display interattivo Touchscreen 55 pollici iiyama", "destinazione": "Showroom Roma", "rda": "Commessa I222500002_1 (2025)", "foto_url": "/Monitor Touch ProLite TF5539AS-B1AG.jpg"},
     {"cespite": "8031000019", "seriale": "73309", "modello": "Stazione di ricarica USB, 10 Porte, 96W", "ubicazione": "Laurentina", "ultima_rilevazione": "29/09/2026", "utente": "/", "password": "/", "os": "", "specifiche": "Hub caricatore USB multiplo da scrivania a 10 porte 96W", "destinazione": "Sede Roma", "rda": "Commessa I222400004_1 (2024)", "foto_url": "/Stazione di ricarica USB, 10 Porte, 96W.jpg"},
     {"cespite": "DIR0039", "seriale": "", "modello": "Cavo adattatore da Display Port a HDMI 4", "ubicazione": "Laurentina", "ultima_rilevazione": "29/09/2026", "utente": "/", "password": "/", "os": "/", "specifiche": "Cavo adattatore convertitore video DisplayPort a HDMI 4K", "destinazione": "Postazioni Cybertech Roma", "rda": "Commessa I222400004_1 (2024)", "foto_url": "/Cavo adattatore da Display Port a HDMI 4.jpg"},
-
-    # --- DISPOSITIVI CYBERTECH & RADIO ---
     {"cespite": "DIR0040", "seriale": "8CN2140GF2", "modello": "HP Z2 Mini G5 Workstation (SC2 Client)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "", "password": "", "os": "", "specifiche": "Cat: Workstation | P/N: 5F056EA#ABZ | Prod: HP", "destinazione": "Workstation compatta per SC2 Client", "rda": "Packing List CYBER", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
     {"cespite": "DIR0041", "seriale": "RBMRCG006602FJC", "modello": "ASUS Mini PC PN64-E1-B (MCX Client)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "MCX Client", "password": "", "os": "Windows 11 Pro", "specifiche": "Cat: Mini PC Desktop | P/N: 90MR00W2 | Prod: ASUS", "destinazione": "Mini PC per MCX Client", "rda": "Packing List CYBER", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
     {"cespite": "DIR0042", "seriale": "BTDN838003V5", "modello": "Intel NUC kit (Dispatcher MCCR)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Dispatcher MCCR", "password": "", "os": "Windows 11 Pro", "specifiche": "Cat: Mini PC Desktop | P/N: BLKNUC7i7DNK2E | Prod: Intel", "destinazione": "Mini PC Intel NUC per Dispatcher MCCR", "rda": "Packing List CYBER", "foto_url": "/ASUS NUC 13 Pro Kit (NUC13ANH).jpg"},
@@ -96,8 +93,6 @@ TUTTI_I_DISPOSITIVI = [
     {"cespite": "DIR0074", "seriale": "1723R", "modello": "KENWOOD Rapid Charger", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "", "password": "", "os": "", "specifiche": "Cat: Caricabatterie Radio | P/N: KSC-25LS | Prod: KENWOOD", "destinazione": "Base di ricarica rapida per radio Kenwood", "rda": "Packing List CYBER", "foto_url": "/KENWOOD Rapid Charger.jpg"},
     {"cespite": "DIR0075", "seriale": "270", "modello": "Dummy Load (270)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "", "password": "", "os": "", "specifiche": "Cat: Strumento RF | P/N: 2000012", "destinazione": "Carico fittizio RF per test trasmettitori", "rda": "Packing List CYBER", "foto_url": "/Dummy Load.jpg"},
     {"cespite": "DIR0076", "seriale": "A1377", "modello": "Dummy Load (A1377)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "", "password": "", "os": "", "specifiche": "Cat: Strumento RF | P/N: 776C-30", "destinazione": "Carico fittizio RF per test trasmettitori", "rda": "Packing List CYBER", "foto_url": "/Dummy Load.jpg"},
-
-    # --- ASSET MAGAZZINO & SCREENSHOT (CON SERIALI VERIFICATI) ---
     {"cespite": "DIR0077", "seriale": "ACT1250-ALW", "modello": "Alienware Aurora ACT1250", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Magazzino / Demo", "password": "Leonardo.1", "os": "Windows 11 Pro", "specifiche": "Desktop Gaming Workstation Aurora, Intel Core i7/i9, RTX Gaming", "destinazione": "Postazione Showroom / Demo", "rda": "Inventario Magazzino", "foto_url": "/Alienware Aurora ACT1250.jpg"},
     {"cespite": "DIR0078", "seriale": "244G9V1A3470", "modello": "Grandstream GXV-3470", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Postazione VoIP", "password": "/", "os": "Android 11 / SIP", "specifiche": "Telefono IP Video da tavolo, Display touch 7 IPS, camera tiltabile, Wi-Fi 6, PoE", "destinazione": "Postazione Operatore Showroom / Comunicazioni IP", "rda": "Infrastruttura Telefonia", "foto_url": "/Grandstream GXV-3470.jpg"},
     {"cespite": "DIR0079", "seriale": "R5CT9056XCV", "modello": "Galaxy XCover6 Pro Ent. Edition", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Imballato", "password": "/", "os": "Android", "specifiche": "Smartphone Enterprise Rugged 5G, IP68, MIL-STD-810H, SM-G736B/DS", "destinazione": "Dotazione operativa mobile", "rda": "Inventario Magazzino", "foto_url": "/Galaxy XCover6 Pro Ent. Edition.jpg"},
@@ -117,8 +112,6 @@ TUTTI_I_DISPOSITIVI = [
     {"cespite": "DIR0093", "seriale": "COV-IP15-BK", "modello": "Cover Protettive Smartphone (iPhone 15)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Imballato", "password": "/", "os": "/", "specifiche": "Custodie protettive antiurto in silicone/TPU per iPhone 15", "destinazione": "Dotazione smartphone aziendali Roma", "rda": "Accessori Telefonia", "foto_url": "/Telefono iPhone 15.jpg"},
     {"cespite": "DIR0094", "seriale": "COV-S24-BK", "modello": "Cover Protettive Smartphone (Samsung Galaxy S24)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Imballato", "password": "/", "os": "/", "specifiche": "Custodie protettive antiurto in silicone/TPU per Galaxy S24", "destinazione": "Dotazione smartphone aziendali Roma", "rda": "Accessori Telefonia", "foto_url": "/Telefono Samsung Galaxy S24.jpg"},
     {"cespite": "DIR0095", "seriale": "COV-RUG-530", "modello": "Cover Protettive Smartphone Rugged (i.safe / Crosscall / RugGear)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Imballato", "password": "/", "os": "/", "specifiche": "Fondine e cover rinforzate da cintura per dispositivi ATEX e rugged", "destinazione": "Dotazione terminali mobili operativi", "rda": "Accessori Telefonia", "foto_url": "/i.safe MOBILE 530RG.jpg"},
-
-    # --- POSTAZIONI DIMOSTRATIVE CYBERTECH (COLLEGATE CON LE RISPETTIVE LICENZE) ---
     {"cespite": "DIR0096", "seriale": "CZC4027KWK-DEMO", "modello": "HP Z2 SFF G9 Workstation (Cybertech Demo)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "Service 02", "password": "Leonardo.1", "os": "Win 11 Pro 23H2", "specifiche": "Postazione Cybertech 2024 (Suite CyberSolution + Codex, No Office, No Wi-Fi)", "destinazione": "Cybertech 2024 Roma", "rda": "Packing List CYBER", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
     {"cespite": "DIR0097", "seriale": "S3ARAC001903P8B-DEMO", "modello": "ASUS NUC 13 i7 (Cyber Solution Client Demo)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "DemoRM03", "password": "Leonardo.1", "os": "Win 11 Home", "specifiche": "Postazione Client Cyber Solution Cybertech 2025", "destinazione": "Cybertech 2025", "rda": "Packing List CYBER", "foto_url": "/Asus Nuc 13 i7-1360P.jpg"},
     {"cespite": "DIR0098", "seriale": "00031-DEMO", "modello": "Tactical Table (GenesiX Client Demo)", "ubicazione": "Laurentina", "ultima_rilevazione": "30/09/2026", "utente": "tactical", "password": "-", "os": "Windows 11 Pro", "specifiche": "Console interattiva multitouch per simulazione GenesiX", "destinazione": "Showroom Roma", "rda": "Packing List CYBER", "foto_url": "/Tactical Table.jpg"},
@@ -137,7 +130,9 @@ LICENZE_APPLICATIVE = [
     {"seriale_macchina": "00031", "nome_software": "GenesiX Client", "tipologia": "Applicativo Tattico Touchscreen", "tipo_licenza": "Licenza Client Piattaforma GenesiX", "modello_macchina": "Tactical Table (Tavolo Tattico Touch)", "locazione": "Laurentina", "account": "GenesiX Client", "password": "N/A (Autologin / Client dedicato)", "note": "Software client dimostrativo per tavolo tattico GenesiX", "fonte": "Packing List CYBER (riga 12)"},
     {"seriale_macchina": "RBMRCG006602FJC", "nome_software": "MCX Client (Mission Critical Services)", "tipologia": "Comunicazioni Mission-Critical", "tipo_licenza": "Licenza Client MCX / MCPTT", "modello_macchina": "ASUS Mini PC PN64-E1-B", "locazione": "Laurentina", "account": "MCX Client", "password": "", "note": "Client per servizi voce/video mission critical on cloud", "fonte": "Packing List CYBER (riga 6)"},
     {"seriale_macchina": "BTDN838003V5", "nome_software": "Dispatcher MCCR", "tipologia": "Centrale Operativa Radio", "tipo_licenza": "Licenza Centrale di Controllo Dispatcher MCCR", "modello_macchina": "Intel NUC kit", "locazione": "Laurentina", "account": "Dispatcher MCCR", "password": "", "note": "Postazione di dispacciamento e controllo reti radio", "fonte": "Packing List CYBER (riga 7)"},
-    {"seriale_macchina": "NET-MCLINX-ROMA", "nome_software": "SOFTWARE MC_linX", "tipologia": "Piattaforma / Gateway MCX", "tipo_licenza": "Licenza Software Leonardo MC_linX", "modello_macchina": "Infrastruttura / Rete Dimostrativa Leonardo", "locazione": "Laurentina", "account": "Admin Leonardo", "password": "", "note": "Piattaforma server/gateway per comunicazioni MCX", "fonte": "Packing List CYBER (riga 44)"}
+    # --- PIATTAFORME E LICENZE GLOBALI / INFRASTRUTTURA (SENZA MACCHINA FISICA) ---
+    {"seriale_macchina": "GLOBALE", "nome_software": "SOFTWARE MC_linX (Piattaforma Gateway)", "tipologia": "Piattaforma / Gateway MCX", "tipo_licenza": "Licenza Software Leonardo MC_linX Globale", "modello_macchina": "Infrastruttura di Rete", "locazione": "Laurentina", "account": "Admin Leonardo", "password": "", "note": "Piattaforma server/gateway per comunicazioni MCX e simulazioni", "fonte": "Packing List CYBER (riga 44)"},
+    {"seriale_macchina": "GLOBALE", "nome_software": "ALTRI SOFTWARE (Bundle Demo Showroom)", "tipologia": "Pacchetti Software Accessori", "tipo_licenza": "Licenze Bundle per Scenari Dimostrativi", "modello_macchina": "Postazioni Showroom", "locazione": "Laurentina", "account": "Demo User", "password": "", "note": "Pacchetti software di supporto alle mostre e agli eventi", "fonte": "Packing List CYBER (riga 45)"}
 ]
 
 def get_db():
@@ -182,7 +177,6 @@ def init_db():
     """)
     conn.commit()
 
-    # Ricarica licenze iniziali senza duplicati
     c.execute("SELECT COUNT(*) FROM licenze")
     if c.fetchone()[0] == 0:
         for d in LICENZE_APPLICATIVE:
@@ -195,7 +189,6 @@ def init_db():
             ))
         conn.commit()
 
-    # Popolamento catalogo garantito a 101 dispositivi
     c.execute("SELECT COUNT(*) FROM inventario")
     if c.fetchone()[0] < len(TUTTI_I_DISPOSITIVI):
         c.execute("DELETE FROM inventario")
@@ -282,6 +275,15 @@ def cerca(testo: str = ""):
         risultati.append(item)
     conn.close()
     return risultati
+
+@app.get("/piattaforme_globali")
+def piattaforme_globali():
+    conn = get_db()
+    c = conn.cursor()
+    rows = c.execute("SELECT id, seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = 'GLOBALE'").fetchall()
+    res = [dict(r) for r in rows]
+    conn.close()
+    return res
 
 @app.get("/prossimo_cespite")
 def prossimo_cespite():
