@@ -330,7 +330,7 @@
     }
 
     function apriFormModificaLicenza(lic) {
-      document.getElementById("licModalTitle").innerHTML = "<span>✏️</span> Modifica Licenza Prodotto #" + lic.id;
+      document.getElementById("licModalTitle").innerHTML = "<span>✏️️</span> Modifica Licenza Prodotto #" + lic.id;
       document.getElementById("licId").value = lic.id;
       document.getElementById("licSeriale").value = lic.seriale_macchina || "";
       document.getElementById("licNome").value = lic.nome_software || "";
@@ -489,6 +489,7 @@
 
       try {
         const res = await fetch(`/cerca?testo=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error("Errore risposta server");
         currentResults = await res.json();
         
         if (!targetId) {
@@ -513,7 +514,7 @@
           }, 50);
         }
       } catch (e) {
-        cont.innerHTML = "<p class='text-red-500 text-center py-4'>Errore di connessione al server.</p>";
+        cont.innerHTML = "<p class='text-red-500 text-center py-4 bg-white rounded-lg border'>Errore di caricamento dati dal server.</p>";
       }
     }
 
@@ -565,7 +566,7 @@
       const pageControls = document.getElementById("pageControls");
       const btnToggle = document.getElementById("btnToggleAll");
 
-      if (currentResults.length === 0) {
+      if (!currentResults || currentResults.length === 0) {
         cont.innerHTML = "<div class='p-6 bg-white rounded-lg border text-center text-slate-500'>Nessun bene trovato.</div>";
         pagBar.classList.add("hidden");
         return;
