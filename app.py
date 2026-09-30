@@ -9,6 +9,8 @@ from typing import Optional
 app = FastAPI()
 
 DB_NAME = "inventario.db"
+
+# Monta sia la cartella corrente che immagini per non perdere mai le foto
 IMG_DIR = "immagini"
 os.makedirs(IMG_DIR, exist_ok=True)
 app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
@@ -16,356 +18,17 @@ app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 ADMIN_USER = "Terminee"
 ADMIN_PASS = "Eli0105!"
 
-CATALOGO_ASSET_INIZIALI = [
-    {
-        "cespite": "8031000001",
-        "seriale": "CZC4027KWK",
-        "modello": "HP Workstation Z2 Desktop (Z2 mini G9)",
-        "ubicazione": "MAGAZZINO LAURENTINA",
-        "ultima_rilevazione": "29/09/2026 16:57",
-        "utente": "Service 02",
-        "password": "Leonardo.1",
-        "os": "Win 11 Pro 23H2",
-        "specifiche": "i7-13700, 32GB RAM, SSD 477GB, nVidia T1000 8GB",
-        "destinazione": "Cybertech 2024 Roma",
-        "rda": "Note Andrea",
-        "foto_url": "/immagini/hp workstation z2.jpg"
-    },
-    {
-        "cespite": "DIR0002",
-        "seriale": "CZC4027KWJ",
-        "modello": "HP Workstation Z2 Desktop (2/3)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Local Admin",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Pro 23H2",
-        "specifiche": "Workstation CAD/Demo",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": "/immagini/hp workstation z2.jpg"
-    },
-    {
-        "cespite": "DIR0003",
-        "seriale": "CZC3118DC4",
-        "modello": "HP Workstation Z2 Desktop (3/3)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Local Admin",
-        "password": "Leonardo.1",
-        "os": "Windows 10 Pro / Enterprise",
-        "specifiche": "Workstation Demo",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": "/immagini/hp workstation z2.jpg"
-    },
-    {
-        "cespite": "DIR0004",
-        "seriale": "CZC4317KVK",
-        "modello": "HP Workstation Z4 G5 minitower (1/2)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Local Admin",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Pro Workstation 23H2",
-        "specifiche": "High-end compute node",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-LEONARDO-2026",
-        "foto_url": "/immagini/hp workstation z4 g5.jpg"
-    },
-    {
-        "cespite": "DIR0005",
-        "seriale": "CZC4317KVJ",
-        "modello": "HP Workstation Z4 G5 minitower (2/2)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Local Admin",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Pro Workstation 23H2",
-        "specifiche": "High-end compute node",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-LEONARDO-2026",
-        "foto_url": "/immagini/hp workstation z4 g5.jpg"
-    },
-    {
-        "cespite": "DIR0006",
-        "seriale": "8CC4102W27",
-        "modello": "HP Pro Mini 400 G9 (Unità 1)",
-        "ubicazione": "Siracusa (Evento ICE)",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Demo 1",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Pro",
-        "specifiche": "Postazione mobile ICE",
-        "destinazione": "Postazione mobile evento ICE Siracusa",
-        "rda": "RDA-EVENTI",
-        "foto_url": "/immagini/hp pro mini 400 g9.jpg"
-    },
-    {
-        "cespite": "DIR0007",
-        "seriale": "8CC4102W28",
-        "modello": "HP Pro Mini 400 G9 (Unità 2)",
-        "ubicazione": "Siracusa (Evento ICE)",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Demo 2",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Pro",
-        "specifiche": "Postazione mobile ICE",
-        "destinazione": "Postazione mobile evento ICE Siracusa",
-        "rda": "RDA-EVENTI",
-        "foto_url": "/immagini/hp pro mini 400 g9.jpg"
-    },
-    {
-        "cespite": "DIR0008",
-        "seriale": "HYQMF64",
-        "modello": "Notebook Dell Alienware M16 R2",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Alienware",
-        "password": "Leonardo.1",
-        "os": "Windows 11",
-        "specifiche": "Intel Core Ultra 9, RTX 4070, 32GB RAM",
-        "destinazione": "Gaming Workstation Demo",
-        "rda": "RDA-LEONARDO-2026",
-        "foto_url": "/immagini/dell alienware m16 r2.jpg"
-    },
-    {
-        "cespite": "DIR0009",
-        "seriale": "00031",
-        "modello": "Tactical Table (Tavolo Tattico Touch)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "tactical",
-        "password": "-",
-        "os": "Windows 11 Pro",
-        "specifiche": "Schermo multi-touch 55 pollici interattivo",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-TACTICAL",
-        "foto_url": "/immagini/Tactical Table.jpg"
-    },
-    {
-        "cespite": "DIR0010",
-        "seriale": "RBMRCG006602FJC",
-        "modello": "ASUS Mini PC PN64-E1-B",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Operator 1",
-        "password": "-",
-        "os": "Windows 11 Pro",
-        "specifiche": "Mini PC Mission Critical",
-        "destinazione": "Postazione dimostrativa servizi MCX",
-        "rda": "RDA-MCX",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0011",
-        "seriale": "RBMRCG006527BU8",
-        "modello": "ASUS Mini PC PN64-E1",
-        "ubicazione": "Chieti (Showroom)",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "User",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Home",
-        "specifiche": "Mini PC Showroom",
-        "destinazione": "Showroom Chieti",
-        "rda": "RDA-CHIETI",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0012",
-        "seriale": "BTDN838003V5",
-        "modello": "Intel NUC kit",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Dispatcher",
-        "password": "-",
-        "os": "Windows 11 Pro",
-        "specifiche": "Console Dispatcher Centrale Radio/IP",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-MCCR",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0013",
-        "seriale": "S3ARAC001903P8B",
-        "modello": "ASUS NUC 13 i7 (NUC13AHN - 1/5)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "Demo",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Home",
-        "specifiche": "Core i7 13th gen, 16GB RAM",
-        "destinazione": "Showroom Roma / Cyber Solution Client",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0014",
-        "seriale": "S3ARAC001885RJN",
-        "modello": "ASUS NUC 13 i7 (NUC13AHN - 2/5)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "User",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Home",
-        "specifiche": "Core i7 13th gen, 16GB RAM",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0015",
-        "seriale": "S3ARAC00190079F",
-        "modello": "ASUS NUC 13 i7 (NUC13AHN - 3/5)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "User",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Home",
-        "specifiche": "Core i7 13th gen, 16GB RAM",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0016",
-        "seriale": "S3ARAC001875R6J",
-        "modello": "ASUS NUC 13 i7 (NUC13AHN - 4/5)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "User",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Home",
-        "specifiche": "Core i7 13th gen, 16GB RAM",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": ""
-    },
-    {
-        "cespite": "DIR0017",
-        "seriale": "S3ARAC001904CBX",
-        "modello": "ASUS NUC 13 i7 (NUC13AHN - 5/5)",
-        "ubicazione": "Roma",
-        "ultima_rilevazione": "30/09/2026",
-        "utente": "User",
-        "password": "Leonardo.1",
-        "os": "Windows 11 Home",
-        "specifiche": "Core i7 13th gen, 16GB RAM",
-        "destinazione": "Showroom Roma",
-        "rda": "RDA-SHOWROOM",
-        "foto_url": ""
-    }
-]
-
+# Licenze Applicative dal Censimento (SOLO software, ZERO Sistemi Operativi)
 LICENZE_APPLICATIVE = [
-    {
-        "software": "Microsoft Office",
-        "tipologia": "Produttività / Office Suite",
-        "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
-        "modello": "HP Pro Mini 400 G9 (Unità 1)",
-        "seriale": "8CC4102W27",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 1 (demoelettra1234@gmail.com)",
-        "pwd": "Marketing2025 (in vigore dal 28/05/2025)",
-        "note": "Postazione mobile configurata per evento ICE / Siracusa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "software": "Microsoft Office",
-        "tipologia": "Produttività / Office Suite",
-        "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)",
-        "modello": "HP Pro Mini 400 G9 (Unità 2)",
-        "seriale": "8CC4102W28",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 2 (demoelettra1234@gmail.com)",
-        "pwd": "Marketing2025 (in vigore dal 28/05/2025)",
-        "note": "Postazione mobile configurata per evento ICE / Siracusa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "software": "Scudo Cyber",
-        "tipologia": "Sicurezza / Endpoint Security",
-        "licenza": "Licenza Proprietaria Leonardo Cyber Security",
-        "modello": "HP Pro Mini 400 G9 (Unità 1)",
-        "seriale": "8CC4102W27",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 1",
-        "pwd": "N/A (Servizio gestito)",
-        "note": "Protezione e sicurezza per postazione dimostrativa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "software": "Scudo Cyber",
-        "tipologia": "Sicurezza / Endpoint Security",
-        "licenza": "Licenza Proprietaria Leonardo Cyber Security",
-        "modello": "HP Pro Mini 400 G9 (Unità 2)",
-        "seriale": "8CC4102W28",
-        "locazione": "Siracusa (Evento ICE)",
-        "account": "Demo 2",
-        "pwd": "N/A (Servizio gestito)",
-        "note": "Protezione e sicurezza per postazione dimostrativa",
-        "fonte": "Note Tecniche Andrea"
-    },
-    {
-        "software": "CyberSolution + Codex",
-        "tipologia": "Suite Dimostrativa / Cyber",
-        "licenza": "Licenza Suite CyberSolution / Codex",
-        "modello": "HP Z2 SFF G9 Workstation",
-        "seriale": "CZC4027KWK",
-        "locazione": "Roma",
-        "account": "Service 02",
-        "pwd": "Leonardo.1",
-        "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)",
-        "fonte": "Packing List CYBER / Note Andrea"
-    },
-    {
-        "software": "Cyber Solution (Client)",
-        "tipologia": "Applicativo / Client Cyber",
-        "licenza": "Licenza Client Cyber Solution",
-        "modello": "ASUS NUC 13 i7 (NUC13ANH)",
-        "seriale": "S3ARAC001903P8B",
-        "locazione": "Roma",
-        "account": "Demo",
-        "pwd": "-",
-        "note": "Client per dimostrazioni Cyber Solution",
-        "fonte": "Showroom Roma / Note Andrea"
-    },
-    {
-        "software": "GenesiX Client",
-        "tipologia": "Piattaforma C2 / Simulazione",
-        "licenza": "Licenza GenesiX Client / Leonardo",
-        "modello": "Tactical Table (Tavolo Tattico Touch)",
-        "seriale": "00031",
-        "locazione": "Roma",
-        "account": "tactical",
-        "pwd": "-",
-        "note": "Applicativo di controllo tattico interattivo",
-        "fonte": "Showroom Roma / Note Andrea"
-    },
-    {
-        "software": "MCX Client (Mission Critical Services)",
-        "tipologia": "Comunicazioni Critiche / MCPTT",
-        "licenza": "Licenza Client MCX Leonardo",
-        "modello": "ASUS Mini PC PN64-E1-B",
-        "seriale": "RBMRCG006602FJC",
-        "locazione": "Roma",
-        "account": "Operator 1",
-        "pwd": "-",
-        "note": "Postazione dimostrativa servizi MCX / Push-to-Talk",
-        "fonte": "Showroom Roma / Note Andrea"
-    },
-    {
-        "software": "Dispatcher MCCR",
-        "tipologia": "Centrale Operativa / Dispatching",
-        "licenza": "Licenza Dispatcher MCCR Leonardo",
-        "modello": "Intel NUC kit",
-        "seriale": "BTDN838003V5",
-        "locazione": "Roma",
-        "account": "Dispatcher",
-        "pwd": "-",
-        "note": "Console operatore per dispatching comunicazioni radio/IP",
-        "fonte": "Showroom Roma / Note Andrea"
-    }
+    {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
+    {"software": "Microsoft Office", "tipologia": "Produttività / Office Suite", "licenza": "Licenza Account Microsoft Office (demoelettra1234@gmail.com)", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2 (demoelettra1234@gmail.com)", "pwd": "Marketing2025 (in vigore dal 28/05/2025)", "note": "Postazione mobile configurata per evento ICE / Siracusa", "fonte": "Note Tecniche Andrea"},
+    {"software": "Scudo Cyber", "tipologia": "Sicurezza / Endpoint Security", "licenza": "Licenza Proprietaria Leonardo Cyber Security", "modello": "HP Pro Mini 400 G9 (Unità 1)", "seriale": "8CC4102W27", "locazione": "Siracusa (Evento ICE)", "account": "Demo 1", "pwd": "N/A (Servizio gestito)", "note": "Protezione e sicurezza per postazione dimostrativa", "fonte": "Note Tecniche Andrea"},
+    {"software": "Scudo Cyber", "tipologia": "Sicurezza / Endpoint Security", "licenza": "Licenza Proprietaria Leonardo Cyber Security", "modello": "HP Pro Mini 400 G9 (Unità 2)", "seriale": "8CC4102W28", "locazione": "Siracusa (Evento ICE)", "account": "Demo 2", "pwd": "N/A (Servizio gestito)", "note": "Protezione e sicurezza per postazione dimostrativa", "fonte": "Note Tecniche Andrea"},
+    {"software": "CyberSolution + Codex", "tipologia": "Suite Dimostrativa / Cyber", "licenza": "Licenza Suite CyberSolution / Codex", "modello": "HP Z2 SFF G9 Workstation", "seriale": "CZC4027KWK", "locazione": "Roma", "account": "Service 02", "pwd": "Leonardo.1", "note": "Postazione Cybertech 2024 (No Office, No Wi-Fi)", "fonte": "Packing List CYBER / Note Andrea"},
+    {"software": "Cyber Solution (Client)", "tipologia": "Applicativo / Client Cyber", "licenza": "Licenza Client Cyber Solution", "modello": "ASUS NUC 13 i7 (NUC13ANH)", "seriale": "S3ARAC001903P8B", "locazione": "Roma", "account": "Demo", "pwd": "-", "note": "Client per dimostrazioni Cyber Solution", "fonte": "Showroom Roma / Note Andrea"},
+    {"software": "GenesiX Client", "tipologia": "Piattaforma C2 / Simulazione", "licenza": "Licenza GenesiX Client / Leonardo", "modello": "Tactical Table (Tavolo Tattico Touch)", "seriale": "00031", "locazione": "Roma", "account": "tactical", "pwd": "-", "note": "Applicativo di controllo tattico interattivo", "fonte": "Showroom Roma / Note Andrea"},
+    {"software": "MCX Client (Mission Critical Services)", "tipologia": "Comunicazioni Critiche / MCPTT", "licenza": "Licenza Client MCX Leonardo", "modello": "ASUS Mini PC PN64-E1-B", "seriale": "RBMRCG006602FJC", "locazione": "Roma", "account": "Operator 1", "pwd": "-", "note": "Postazione dimostrativa servizi MCX / Push-to-Talk", "fonte": "Showroom Roma / Note Andrea"},
+    {"software": "Dispatcher MCCR", "tipologia": "Centrale Operativa / Dispatching", "licenza": "Licenza Dispatcher MCCR Leonardo", "modello": "Intel NUC kit", "seriale": "BTDN838003V5", "locazione": "Roma", "account": "Dispatcher", "pwd": "-", "note": "Console operatore per dispatching comunicazioni radio/IP", "fonte": "Showroom Roma / Note Andrea"}
 ]
 
 def get_db():
@@ -373,7 +36,7 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-def assicura_dati():
+def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute("""
@@ -408,35 +71,21 @@ def assicura_dati():
             fonte TEXT
         )
     """)
-    
-    # Se mancano beni nell'inventario, inseriscili al volo
-    c.execute("SELECT COUNT(*) FROM inventario")
-    if c.fetchone()[0] == 0:
-        for a in CATALOGO_ASSET_INIZIALI:
-            c.execute("""
-                INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                a["cespite"], a["seriale"], a["modello"], a["ubicazione"], a["ultima_rilevazione"],
-                a["utente"], a["password"], a["os"], a["specifiche"], a["destinazione"], a["rda"], a["foto_url"]
-            ))
+    conn.commit()
 
-    # Allinea le licenze applicative
-    c.execute("SELECT COUNT(*) FROM licenze")
-    if c.fetchone()[0] == 0:
-        for d in LICENZE_APPLICATIVE:
-            c.execute("""
-                INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
-            ))
-
+    # Ricarica solo le licenze applicative senza mai toccare inventario
+    c.execute("DELETE FROM licenze")
+    for d in LICENZE_APPLICATIVE:
+        c.execute("""
+            INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            d["seriale"].strip(), d["software"], d["tipologia"], d["licenza"], d["modello"], d["locazione"], d["account"], d["pwd"], d["note"], d["fonte"]
+        ))
     conn.commit()
     conn.close()
 
-# Eseguiamo all'avvio
-assicura_dati()
+init_db()
 
 def verifica_admin(auth_user: Optional[str], auth_pass: Optional[str]):
     if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
@@ -474,9 +123,18 @@ class LicenzaModel(BaseModel):
 def home():
     return FileResponse("index.html")
 
+# Endpoint per servire immagini caricate nella cartella principale del repo
+@app.get("/foto/{nome_file}")
+def servi_foto(nome_file: str):
+    if os.path.exists(nome_file):
+        return FileResponse(nome_file)
+    p_img = os.path.join(IMG_DIR, nome_file)
+    if os.path.exists(p_img):
+        return FileResponse(p_img)
+    raise HTTPException(status_code=404)
+
 @app.get("/cerca")
 def cerca(testo: str = ""):
-    assicura_dati()  # Garantisce il popolamento a ogni chiamata se vuoto
     conn = get_db()
     c = conn.cursor()
     query = """
