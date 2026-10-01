@@ -108,6 +108,14 @@ DISPOSITIVI_INIZIALI = [
     {"cespite": "DIR0090", "seriale": "8CC4102W27", "modello": "HP Pro Mini 400 G9", "ubicazione": "Siracusa", "ultima_rilevazione": "01/10/2026", "utente": "Demo 1", "password": "Marketing2025", "os": "Win 11", "specifiche": "Mini PC ICE", "destinazione": "Siracusa", "rda": "RDA: Note Andrea | OdA: 8000308445", "foto_url": "/HP Pro Mini 400 G9 mini desktop.jpg"},
     {"cespite": "DIR0092", "seriale": "RBMRCG006527BU8", "modello": "ASUS Mini PC PN64-E1", "ubicazione": "Chieti", "ultima_rilevazione": "01/10/2026", "utente": "codexuser", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Mini PC Showroom Chieti", "destinazione": "Chieti", "rda": "RDA: Inventario | OdA: 8000278091", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
 
+    # --- MATERIALI AGGIUNTI DA GENOVA E CHIETI ---
+    {"cespite": "GEN-01", "seriale": "RF8HB3N0TBF", "modello": "Smart Phone SAMSUNG Galaxy S7 edge", "ubicazione": "Genova", "ultima_rilevazione": "01/10/2026", "utente": "Claudio Rando", "password": "/", "os": "Android", "specifiche": "Smartphone Demo Genova", "destinazione": "Genova", "rda": "RDA: 3.100022e+09 | OdA: 8.000043e+09", "foto_url": ""},
+    {"cespite": "GEN-02", "seriale": "4X1GB22", "modello": "PC DELL INSIDE OPTPLEX 9020", "ubicazione": "Genova", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "Win", "specifiche": "Optiplex 9020", "destinazione": "Genova", "rda": "RDA: 1188308", "foto_url": ""},
+    {"cespite": "GEN-03", "seriale": "BBA44F040258", "modello": "IP Camera Axis Q1798-LE", "ubicazione": "Genova", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "/", "specifiche": "Axis Q1798-LE", "destinazione": "Genova", "rda": "RDA: -", "foto_url": ""},
+    {"cespite": "CHI-01", "seriale": "4123115010103730", "modello": "YEALINK VOIP PHONE SIP-T23G", "ubicazione": "Chieti", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "/", "specifiche": "VoIP Phone Chieti", "destinazione": "Chieti", "rda": "RDA: 3.100079e+09 | OdA: 8.000164e+09", "foto_url": ""},
+    {"cespite": "CHI-02", "seriale": "FTP20002873", "modello": "FORTISWITCH-424D-FPOE", "ubicazione": "Chieti", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "FortiOS", "specifiche": "Switch 24 porte PoE", "destinazione": "Chieti", "rda": "RDA: -", "foto_url": ""},
+    {"cespite": "CHI-03", "seriale": "C26NJ13", "modello": "DELL Precision 5820", "ubicazione": "Chieti", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Workstation Dell Precision", "destinazione": "Chieti", "rda": "RDA: -", "foto_url": ""},
+
     # --- FIRENZE ---
     {"cespite": "CONSUMO-419", "seriale": "20NFJRAN62A7D68C", "modello": "Grandstream GXV-3470", "ubicazione": "Firenze", "ultima_rilevazione": "01/10/2026", "utente": "Showroom", "password": "/", "os": "Android", "specifiche": "IP Video Phone", "destinazione": "TB EXPO Firenze", "rda": "RDA: 3100131774 | OdA: 8000278091", "foto_url": "/Grandstream GXV-3470.jpg"},
     {"cespite": "CONSUMO-420", "seriale": "20NFJRAN62A7D4EC", "modello": "Grandstream GXV-3480", "ubicazione": "Firenze", "ultima_rilevazione": "01/10/2026", "utente": "Showroom", "password": "/", "os": "Android", "specifiche": "IP Video Phone", "destinazione": "TB EXPO Firenze", "rda": "RDA: 3100131774 | OdA: 8000278091", "foto_url": "/Grandstream GXV-3480.jpg"},
@@ -130,7 +138,8 @@ DISPOSITIVI_INIZIALI = [
 
 LICENZE_INIZIALI = [
     {"seriale_macchina": "BK33BXX24203M4", "nome_software": "Microsoft Office", "tipologia": "Produttività", "tipo_licenza": "Licenza Account", "modello_macchina": "SURFACE PRO 10 for Business", "locazione": "Firenze", "account": "Demo Firenze", "password": "Marketing2025", "note": "Postazione Showroom Firenze", "fonte": "OdA 8000308445"},
-    {"seriale_macchina": "GLOBALE", "nome_software": "SOFTWARE MC_linX (Piattaforma Gateway)", "tipologia": "Piattaforma / Gateway MCX", "tipo_licenza": "Licenza Globale Showroom", "modello_macchina": "Infrastruttura di Rete", "locazione": "Showroom", "account": "Admin", "password": "", "note": "Piattaforma server/gateway", "fonte": "Showroom Network"}
+    {"seriale_macchina": "GLOBALE", "nome_software": "SOFTWARE MC_linX (Piattaforma Gateway)", "tipologia": "Piattaforma / Gateway MCX", "tipo_licenza": "Licenza Globale Showroom", "modello_macchina": "Infrastruttura di Rete", "locazione": "Showroom", "account": "Admin", "password": "", "note": "Piattaforma server/gateway", "fonte": "Showroom Network"},
+    {"seriale_macchina": "GLOBALE", "nome_software": "Microsoft Office Professional Plus", "tipologia": "Produttività", "tipo_licenza": "Licenza Globale Showroom", "modello_macchina": "Varie Postazioni Showroom", "locazione": "Showroom", "account": "Showroom Admin", "password": "Office2025!", "note": "Pacchetto Office condiviso Showroom", "fonte": "OdA 8000308445"}
 ]
 
 def get_db():
@@ -225,6 +234,7 @@ HTML_TEMPLATE = """
       </div>
     </div>
 
+    <!-- RICERCA -->
     <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
       <h1 class="text-xl font-bold mb-3 text-slate-900">Ricerca Asset Hardware & Licenze</h1>
       <div class="flex gap-2">
@@ -253,6 +263,13 @@ HTML_TEMPLATE = """
     </div>
 
     <div id="risultati" class="space-y-4"></div>
+
+    <!-- PAGINAZIONE -->
+    <div id="paginationBar" class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-sm hidden">
+      <div id="paginationInfo" class="text-xs font-medium text-slate-500"></div>
+      <div id="pageControls" class="flex items-center gap-1.5"></div>
+      <button id="btnToggleAll" onclick="toggleMostraTutto()" class="text-xs bg-slate-900 hover:bg-black text-white px-4 py-2 rounded-lg font-semibold shadow transition">👁 Mostra tutto</button>
+    </div>
   </div>
 
   <!-- MODAL LOGIN -->
@@ -315,6 +332,7 @@ HTML_TEMPLATE = """
 
   <script>
     let loggedUser = null, loggedPass = null, currentResults = [], idSelezionati = new Set(), modalitaSelezioneAttiva = false;
+    let currentPage = 1, pageSize = 5, mostraTuttoAttivo = false;
 
     function openLoginModal() { document.getElementById("loginModal").classList.remove("hidden"); }
     function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); }
@@ -377,7 +395,7 @@ HTML_TEMPLATE = """
               <div class="bg-indigo-950/80 rounded-lg p-3.5 border border-indigo-700/50 text-xs text-slate-100 flex justify-between items-center">
                 <div>
                   <h4 class="font-bold text-sm text-white">${lic.nome_software}</h4>
-                  <p class="text-indigo-200">Account: ${lic.account || '-'} | Pwd: ${lic.password || '-'}</p>
+                  <p class="text-indigo-200">Tipo: ${lic.tipo_licenza || '-'} | Account: ${lic.account || '-'} | Pwd: ${lic.password || '-'}</p>
                 </div>
               </div>
             `).join("");
@@ -389,6 +407,17 @@ HTML_TEMPLATE = """
         container.classList.add("hidden");
         btn.innerText = "📁 Visualizza Licenze non assegnate";
       }
+    }
+
+    function toggleMostraTutto() {
+      mostraTuttoAttivo = !mostraTuttoAttivo;
+      renderizzaVista();
+    }
+
+    function vaiAPagina(num) {
+      currentPage = num;
+      renderizzaVista();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function eseguiLogin() {
@@ -406,29 +435,90 @@ HTML_TEMPLATE = """
       const q = document.getElementById("searchQuery").value.trim();
       const res = await fetch(`/cerca?testo=${encodeURIComponent(q)}`);
       currentResults = await res.json();
+      currentPage = 1;
       renderizzaVista();
     }
 
     function renderizzaVista() {
       const cont = document.getElementById("risultati");
-      if (!currentResults.length) { cont.innerHTML = "<div class='p-6 bg-white rounded border text-center'>Nessun bene trovato.</div>"; return; }
-      cont.innerHTML = currentResults.map(item => {
+      const pagBar = document.getElementById("paginationBar");
+      const pagInfo = document.getElementById("paginationInfo");
+      const pageControls = document.getElementById("pageControls");
+      const btnToggle = document.getElementById("btnToggleAll");
+
+      if (!currentResults.length) {
+        cont.innerHTML = "<div class='p-6 bg-white rounded border text-center text-slate-500'>Nessun bene trovato.</div>";
+        pagBar.classList.add("hidden");
+        return;
+      }
+
+      pagBar.classList.remove("hidden");
+      let elementiDaMostrare = [];
+      const totale = currentResults.length;
+      const totalPages = Math.ceil(totale / pageSize);
+
+      if (mostraTuttoAttivo) {
+        elementiDaMostrare = currentResults;
+        pagInfo.innerHTML = `Mostrati tutti i <strong>${totale}</strong> dispositivi`;
+        pageControls.innerHTML = "";
+        btnToggle.innerText = "📄 Mostra a pagine (5 per scheda)";
+      } else {
+        if (currentPage > totalPages) currentPage = totalPages || 1;
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, totale);
+        elementiDaMostrare = currentResults.slice(startIndex, endIndex);
+
+        pagInfo.innerHTML = `Visualizzati <strong>${startIndex + 1}-${endIndex}</strong> di <strong>${totale}</strong> asset`;
+        btnToggle.innerText = "👁️ Mostra tutto";
+
+        let buttonsHtml = `<button onclick="vaiAPagina(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 rounded-lg border text-xs text-slate-400"' : 'class="px-3 py-1.5 rounded-lg border hover:bg-slate-100 text-xs font-semibold text-slate-700"'}>◀ Prec</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === currentPage) {
+            buttonsHtml += `<button class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">${i}</button>`;
+          } else {
+            buttonsHtml += `<button onclick="vaiAPagina(${i})" class="w-8 h-8 rounded-lg border bg-white hover:bg-slate-100 font-semibold text-xs text-slate-700 flex items-center justify-center">${i}</button>`;
+          }
+        }
+        buttonsHtml += `<button onclick="vaiAPagina(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 rounded-lg border text-xs text-slate-400"' : 'class="px-3 py-1.5 rounded-lg border hover:bg-slate-100 text-xs font-semibold text-slate-700"'}>Succ ▶</button>`;
+        pageControls.innerHTML = buttonsHtml;
+      }
+
+      cont.innerHTML = elementiDaMostrare.map(item => {
         const isChecked = idSelezionati.has(item.id) ? "checked" : "";
-        const checkboxHtml = modalitaSelezioneAttiva ? `<input type="checkbox" data-id="${item.id}" ${isChecked} onclick="gestisciSingolaSelezione(this)" class="item-checkbox w-5 h-5 rounded text-blue-600 cursor-pointer mr-3">` : '';
+        const checkboxHtml = modalitaSelezioneAttiva ? `<input type="checkbox" data-id="${item.id}" ${isChecked} onclick="gestisciSingolaSelezione(this)" class="item-checkbox w-5 h-5 rounded text-blue-600 cursor-pointer mr-4">` : '';
+        
+        let imgTag = `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`;
+        if (item.foto_url && item.foto_url.trim() !== "") {
+          let urlPuro = item.foto_url.trim().replace(/^\/+/, '').replace('immagini/', '');
+          imgTag = `<img src="/immagini/${urlPuro}" class="h-32 w-full object-contain rounded-lg" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>`;
+        }
+
         return `
-        <div class="bg-white rounded-xl shadow-sm border p-5 flex items-center justify-between">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 items-center md:items-stretch">
           <div class="flex items-center w-full">
             ${checkboxHtml}
+            <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50 rounded-xl p-3 border border-slate-200 flex-shrink-0 min-h-[140px] mr-5">
+              ${imgTag}
+            </div>
             <div class="flex-grow">
               <div class="flex justify-between items-start">
-                <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">${item.ubicazione || '-'}</span>
-                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold">✏️ Modifica</button>` : ''}
+                <div class="flex items-center gap-2">
+                  <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">${item.ubicazione || '-'}</span>
+                  ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium">📅 ${item.ultima_rilevazione}</span>` : ''}
+                </div>
+                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold border">✏️ Modifica</button>` : ''}
               </div>
-              <h2 class="text-lg font-bold mt-1">${item.modello}</h2>
-              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs mt-2 text-slate-600">
+              <h2 class="text-lg font-bold text-slate-900 mt-1">${item.modello}</h2>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs mt-3 text-slate-600">
                 <p><strong>Cespite:</strong> ${item.cespite || '-'}</p>
-                <p><strong>Seriale:</strong> <span class="font-mono font-semibold">${item.seriale || '-'}</span></p>
+                <p><strong>Seriale:</strong> <span class="font-mono font-semibold text-slate-900">${item.seriale || '-'}</span></p>
                 <p><strong>Utente:</strong> ${item.utente || '-'}</p>
+                <p><strong>SO:</strong> ${item.os || '-'}</p>
+                <p class="col-span-2"><strong>RDA & OdA:</strong> <span class="text-blue-800 font-semibold">${item.rda || '-'}</span></p>
+              </div>
+              <div class="mt-3 text-xs bg-slate-50 p-2.5 rounded border">
+                <strong>Specifiche:</strong> ${item.specifiche || '-'}
+                ${item.password ? `<span class="ml-3 font-mono text-slate-500">| Pwd: ${item.password}</span>` : ''}
               </div>
             </div>
           </div>
