@@ -68,6 +68,22 @@
       </div>
     </div>
 
+    <!-- SEZIONE SELEZIONE MULTIPLA ED EXPORT EXCEL -->
+    <div class="mb-6 bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelezionaTutti(this)" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+          <span>Seleziona tutti i dispositivi visualizzati</span>
+        </label>
+        <span id="counterSelezionati" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">0 selezionati</span>
+      </div>
+      <div>
+        <button onclick="esportaExcelSelezionati()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-lg font-semibold shadow flex items-center gap-2 transition">
+          <span>📊 Esporta Excel (Specifiche Selezionate)</span>
+        </button>
+      </div>
+    </div>
+
     <!-- SEZIONE LICENZE NON ASSEGNATE -->
     <div class="mb-6 bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-xl p-5 shadow-sm border border-indigo-900">
       <div class="flex justify-between items-center">
@@ -108,6 +124,7 @@
     </div>
   </div>
 
+  <!-- MODALS (Login, Asset, Licenze) -->
   <div id="loginModal" class="fixed inset-0 bg-black/40 flex items-center justify-center hidden z-50">
     <div class="bg-white rounded-xl p-6 w-96 shadow-2xl border">
       <h3 class="text-lg font-bold mb-4 text-slate-900">Accesso Gestione Cespiti & Licenze</h3>
@@ -272,6 +289,7 @@
     let currentPage = 1;
     const pageSize = 5;
     let mostraTuttoAttivo = false;
+    let idSelezionati = new Set();
 
     const modalBox = document.getElementById("assetModalBox");
     const modalHeader = document.getElementById("modalHeader");
@@ -433,6 +451,62 @@
       } else {
         tendina.classList.add("hidden");
         icona.innerText = "▼";
+      }
+    }
+
+    function toggleSelezionaTutti(masterCheckbox) {
+      const checkboxes = document.querySelectorAll(".item-checkbox");
+      checkboxes.forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+        const id = parseInt(cb.dataset.id);
+        if (masterCheckbox.checked) {
+          idSelezionati.add(id);
+        } else {
+          idSelezionati.delete(id);
+        }
+      });
+      aggiornaContatoreSelezionati();
+    }
+
+    function gestisciSingolaSelezione(cb) {
+      const id = parseInt(cb.dataset.id);
+      if (cb.checked) {
+        idSelezionati.add(id);
+      } else {
+        idSelezionati.delete(id);
+        document.getElementById("selectAllCheckbox").checked = false;
+      }
+      aggiornaContatoreSelezionati();
+    }
+
+    function aggiornaContatoreSelezionati() {
+      document.getElementById("counterSelezionati.innerText = `${idSelezionati.size} selezionati`"; // fix tag
+      document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
+    }
+
+    async function esportaExcelSelezionati() {
+      const idsArray = Array.from(idSelezionati);
+      try {
+        const res = await fetch("/esporta_excel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids: idsArray })
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "inventario_dispositivi_selezionati.xlsx";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          mostraNotificaSuccesso("Esportazione completata", "File Excel scaricato con successo!");
+        } else {
+          alert("Errore durante l'esportazione Excel");
+        }
+      } catch (e) {
+        alert("Errore di connessione");
       }
     }
 
@@ -607,8 +681,8 @@
 
       cont.innerHTML = elementiDaMostrare.map(item => {
         const numLicenze = (item.licenze || []).length;
+        const isChecked = idSelezionati.has(item.id) ? "checked" : "";
         
-        // CORREZIONE FORZATA: normalizzazione sicura del percorso con prefisso /immagini/
         let imgTag = `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`;
         if (item.foto_url && item.foto_url.trim() !== "") {
           let urlPuro = item.foto_url.trim().replace(/^\/+/, '');
@@ -624,14 +698,19 @@
         }
 
         return `
-        <div id="asset-card-${item.id}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 transition-all duration-300 items-center md:items-stretch">
-          <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 shadow-xs flex-shrink-0 min-h-[140px]">
+        <div id="asset-card-${item.id}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 transition-all duration-300 items-center md:items-stretch relative">
+          <!-- Checkbox selezione -->
+          <div class="absolute top-4 left-4 z-10">
+            <input type="checkbox" data-id="${item.id}" ${isChecked} onclick="gestisciSingolaSelezione(this)" class="item-checkbox w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+          </div>
+
+          <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 shadow-xs flex-shrink-0 min-h-[140px] pl-6">
             ${imgTag}
           </div>
           <div class="w-full md:w-3/4 flex flex-col justify-between">
             <div>
               <div class="flex justify-between items-start">
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 pl-4 md:pl-0">
                   <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold border border-blue-200">${item.ubicazione || 'Laurentina'}</span>
                   ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium border border-emerald-200">📅 Rilevato il: ${item.ultima_rilevazione}</span>` : ''}
                 </div>
