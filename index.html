@@ -116,10 +116,9 @@
           <div class="col-span-2"><label class="text-xs font-semibold">Specifiche</label><input id="formSpecifiche" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
           <div class="col-span-2"><label class="text-xs font-semibold">Destinazione</label><input id="formDestinazione" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
           <div class="col-span-2 border-t pt-3">
-            <label class="text-xs font-semibold block mb-1">🖼️ Carica Foto</label>
+            <label class="text-xs font-semibold block mb-1">🖼️ Carica Foto (Salvata direttamente nel DB)</label>
             <div class="flex gap-2 items-center">
-              <input id="fileFotoInput" type="file" accept="image/*" class="text-xs">
-              <button type="button" onclick="caricaFotoLocale()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded">Carica</button>
+              <input id="fileFotoInput" type="file" accept="image/*" class="text-xs" onchange="caricaFotoBase64(this)">
             </div>
             <input id="formFoto" type="hidden">
             <p id="fotoStatus" class="text-xs text-slate-500 mt-1 italic"></p>
@@ -447,8 +446,12 @@
         
         let imgTag = `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`;
         if (item.foto_url && item.foto_url.trim() !== "") {
-          let urlPuro = item.foto_url.trim().replace(/^\/+/, '').replace('immagini/', '');
-          imgTag = `<img src="/immagini/${urlPuro}" class="h-32 w-full object-contain rounded-lg" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>`;
+          let srcFoto = item.foto_url.trim();
+          if (!srcFoto.startsWith("data:image") && !srcFoto.startsWith("http")) {
+            let urlPuro = srcFoto.replace(/^\/+/, '').replace('immagini/', '');
+            srcFoto = `/immagini/${urlPuro}`;
+          }
+          imgTag = `<img src="${srcFoto}" class="h-32 w-full object-contain rounded-lg" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>`;
         }
 
         return `
@@ -464,7 +467,7 @@
                   <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">${item.ubicazione || '-'}</span>
                   ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium">📅 ${item.ultima_rilevazione}</span>` : ''}
                 </div>
-                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold border">✏️️ Modifica</button>` : ''}
+                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold border">✏️ Modifica</button>` : ''}
               </div>
               <h2 class="text-lg font-bold text-slate-900 mt-1">${item.modello}</h2>
               <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs mt-3 text-slate-600">
@@ -506,16 +509,16 @@
       }).join("");
     }
 
-    async function caricaFotoLocale() {
-      const f = document.getElementById("fileFotoInput").files[0];
-      if (!f) return alert("Seleziona file");
-      const fd = new FormData(); fd.append("file", f);
-      const res = await fetch("/upload_foto", { method: "POST", headers: { "auth-user": loggedUser, "auth-pass": loggedPass }, body: fd });
-      if (res.ok) {
-        const d = await res.json();
-        document.getElementById("formFoto").value = d.url;
-        document.getElementById("fotoStatus").innerText = "✅ Foto caricata e salvata!";
-      } else { alert("Errore caricamento foto"); }
+    // CONVERSIONE ISTANTANEA IN BASE64 PER SALVATAGGIO DIRETTO NEL DB
+    function caricaFotoBase64(input) {
+      const f = input.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById("formFoto").value = e.target.result;
+        document.getElementById("fotoStatus").innerText = "✅ Immagine convertita e pronta nel database!";
+      };
+      reader.readAsDataURL(f);
     }
 
     async function salvaDatiAsset() {
@@ -558,7 +561,7 @@
       document.getElementById("formSpecifiche").value = item.specifiche || "";
       document.getElementById("formDestinazione").value = item.destinazione || "";
       document.getElementById("formFoto").value = item.foto_url || "";
-      document.getElementById("fotoStatus").innerText = item.foto_url ? "Foto presente" : "";
+      document.getElementById("fotoStatus").innerText = item.foto_url ? "Foto presente nel DB" : "";
       document.getElementById("fileFotoInput").value = "";
       document.getElementById("btnEliminaModal").classList.remove("hidden");
       document.getElementById("assetModal").classList.remove("hidden");
