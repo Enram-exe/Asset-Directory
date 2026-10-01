@@ -2,7 +2,7 @@ import os
 import sqlite3
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
@@ -25,7 +25,7 @@ DISPOSITIVI_INIZIALI = [
     {"cespite": "8031000031", "seriale": "CZC3118DC4", "modello": "HP Workstation Z2 Desktop (Z2 mini G9)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "DemoRM2", "password": "Leonardo.1", "os": "Windows 10", "specifiche": "Non specificato", "destinazione": "Cybertech 2024", "rda": "RDA: Note Andrea | OdA: 8000278091", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
     {"cespite": "8031000032", "seriale": "CZC4027KWJ", "modello": "HP Workstation Z2 Desktop (Z2 mini G9)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Service 01", "password": "Leonardo.1", "os": "Win 11 Pro", "specifiche": "i7-13700, 32GB RAM", "destinazione": "Cybertech 2024", "rda": "RDA: Note Andrea | OdA: 8000278091", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
     {"cespite": "8031000004", "seriale": "HYQMF64", "modello": "Laptop Dell Alienware M16 R2", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "DemoRM3", "password": "Leonardo.1", "os": "Windows 10", "specifiche": "Ultra 7 155H, 32GB RAM", "destinazione": "Sede Roma", "rda": "RDA: 3100158321 | OdA: 8000278091", "foto_url": "/Dell Alienware M16 R2.jpg"},
-    {"cespite": "8031000008", "seriale": "FG3TSB4", "modello": "Dell Alienware M16 R2 (seconda unità)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Ultra 7 155H, 16GB RAM", "destinazione": "Sede Roma", "rda": "RDA: 3100158321 | OdA: 8000278091", "foto_url": "/Dell Alienware M16 R2.jpg"},
+    {"cespite": "8031000008", "seriale": "FG3TSB4", "modello": "Dell Alienware M16 R2", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Ultra 7 155H, 16GB RAM", "destinazione": "Sede Roma", "rda": "RDA: 3100158321 | OdA: 8000278091", "foto_url": "/Dell Alienware M16 R2.jpg"},
     {"cespite": "8031000033", "seriale": "S3ARAC001903P8B", "modello": "ASUS NUC 13 Pro Kit (NUC13ANH)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "DemoRM03", "password": "Leonardo.1", "os": "Win 11 Home", "specifiche": "i7-1360P", "destinazione": "Cybertech 2025", "rda": "RDA: 3100158321 | OdA: 8000278091", "foto_url": "/ASUS NUC 13 Pro Kit (NUC13ANH).jpg"},
     {"cespite": "8031000034", "seriale": "S3ARAC001885RJN", "modello": "ASUS NUC 13 Pro Kit (NUC13ANH)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "DemoRM04", "password": "Leonardo.1", "os": "Win 11 Home", "specifiche": "i7-1360P", "destinazione": "Cybertech 2025", "rda": "RDA: 3100158321 | OdA: 8000278091", "foto_url": "/ASUS NUC 13 Pro Kit (NUC13ANH).jpg"},
     {"cespite": "8031000035", "seriale": "S3ARAC00190079F", "modello": "ASUS NUC 13 Pro Kit (NUC13ANH)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "DemoRM05", "password": "Leonardo.1", "os": "Win 11 Home", "specifiche": "i7-1360P", "destinazione": "Cybertech 2025", "rda": "RDA: 3100158321 | OdA: 8000278091", "foto_url": "/ASUS NUC 13 Pro Kit (NUC13ANH).jpg"},
@@ -58,20 +58,20 @@ DISPOSITIVI_INIZIALI = [
     {"cespite": "8031000020", "seriale": "73309", "modello": "Monitor Touch ProLite TF5539AS-B1AG", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "", "specifiche": "Touchscreen 55 iiama", "destinazione": "Showroom", "rda": "RDA: Commessa I222500002_1 | OdA: 8000297495", "foto_url": "/Monitor Touch ProLite TF5539AS-B1AG.jpg"},
     {"cespite": "8031000019", "seriale": "73309-10", "modello": "Stazione di ricarica USB, 10 Porte, 96W", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "", "specifiche": "Hub caricatore USB 96W", "destinazione": "Sede Roma", "rda": "RDA: Commessa I222400004_1 | OdA: 8000278091", "foto_url": "/Stazione di ricarica USB, 10 Porte, 96W.jpg"},
     {"cespite": "DIR0039", "seriale": "N/A-0039", "modello": "Cavo adattatore da Display Port a HDMI 4", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "/", "specifiche": "Adattatore DP a HDMI 4K", "destinazione": "Postazioni Cybertech", "rda": "RDA: Commessa I222400004_1 | OdA: 8000278091", "foto_url": "/Cavo adattatore da Display Port a HDMI 4.webp"},
-    {"cespite": "DIR0040", "seriale": "8CN2140GF2", "modello": "HP Z2 Mini G5 Workstation (SC2 Client)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Workstation SC2 Client", "destinazione": "Packing List CYBER", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
-    {"cespite": "DIR0041", "seriale": "RBMRCG006602FJC", "modello": "ASUS Mini PC PN64-E1-B (MCX Client)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "MCX Client", "password": "", "os": "Windows 11", "specifiche": "Mini PC ASUS PN64", "destinazione": "MCX Client", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
-    {"cespite": "DIR0042", "seriale": "BTDN838003V5", "modello": "Intel NUC kit (Dispatcher MCCR)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Dispatcher", "password": "", "os": "Windows 11", "specifiche": "Intel NUC Dispatcher", "destinazione": "Dispatcher MCCR", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/ASUS NUC 13 Pro Kit (NUC13ANH).jpg"},
+    {"cespite": "DIR0040", "seriale": "8CN2140GF2", "modello": "HP Z2 Mini G5 Workstation", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Workstation SC2 Client", "destinazione": "Packing List CYBER", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/HP Workstation Z2 Desktop (Z2 mini G9).jpg"},
+    {"cespite": "DIR0041", "seriale": "RBMRCG006602FJC", "modello": "ASUS Mini PC PN64", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "MCX Client", "password": "", "os": "Windows 11", "specifiche": "Mini PC ASUS PN64", "destinazione": "MCX Client", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
+    {"cespite": "DIR0042", "seriale": "BTDN838003V5", "modello": "Intel NUC kit", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Dispatcher", "password": "", "os": "Windows 11", "specifiche": "Intel NUC Dispatcher", "destinazione": "Dispatcher MCCR", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/ASUS NUC 13 Pro Kit (NUC13ANH).jpg"},
     {"cespite": "DIR0043", "seriale": "98610454753", "modello": "Microsoft Surface Pro 4", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Tablet Microsoft", "destinazione": "Packing List CYBER", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Microsoft Surface Pro 4.png"},
-    {"cespite": "DIR0044", "seriale": "00031", "modello": "Tactical Table (Monitor for GenesiX Client)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "GenesiX", "password": "", "os": "Win 11", "specifiche": "Tavolo interattivo touchscreen", "destinazione": "GenesiX Client", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Tactical Table.jpg"},
+    {"cespite": "DIR0044", "seriale": "00031", "modello": "Tactical Table", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "GenesiX", "password": "", "os": "Win 11", "specifiche": "Tavolo interattivo touchscreen", "destinazione": "GenesiX Client", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Tactical Table.jpg"},
     {"cespite": "DIR0045", "seriale": "ACCC8E7F537D", "modello": "AXIS Camera V5915", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Telecamera Broadcast PTZ", "destinazione": "Packing List CYBER", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/AXIS Camera V5915.jpg"},
-    {"cespite": "DIR0046", "seriale": "RFCT81LD6WW", "modello": "Samsung Galaxy S22 (for MCX on Cloud)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone LTE/5G", "destinazione": "MCX Cloud", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Samsung Galaxy S22"},
-    {"cespite": "DIR0047", "seriale": "R5CR609WBRM", "modello": "Samsung Galaxy S21 5G (for RIM-Use Case)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone 5G", "destinazione": "RIM-Use Case", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Samsung Galaxy S21.jpg"},
-    {"cespite": "DIR0048", "seriale": "354607079892182", "modello": "Samsung Galaxy S10 (for RIM)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone Samsung", "destinazione": "RIM", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Samsung Galaxy S10.jpg"},
-    {"cespite": "DIR0049", "seriale": "760CN20G06D0008", "modello": "RugGear RG760 (for MCX on Cloud)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone Rugged", "destinazione": "MCX Cloud", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/RugGear RG760.jpg"},
-    {"cespite": "DIR0050", "seriale": "356332280384832", "modello": "CrossCall Core-Z5 (for MCX on Cloud)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone Rugged 5G", "destinazione": "MCX Cloud", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/CrossCall Core-Z5.jpg"},
-    {"cespite": "DIR0051", "seriale": "530322260412", "modello": "i.safe MOBILE 530RG (for RIM)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone ATEX", "destinazione": "RIM", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/i.safe MOBILE 530RG.jpg"},
+    {"cespite": "DIR0046", "seriale": "RFCT81LD6WW", "modello": "Samsung Galaxy S22", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone LTE/5G", "destinazione": "MCX Cloud", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Samsung Galaxy S22"},
+    {"cespite": "DIR0047", "seriale": "R5CR609WBRM", "modello": "Samsung Galaxy S21 5G", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone 5G", "destinazione": "RIM-Use Case", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Samsung Galaxy S21.jpg"},
+    {"cespite": "DIR0048", "seriale": "354607079892182", "modello": "Samsung Galaxy S10", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone Samsung", "destinazione": "RIM", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Samsung Galaxy S10.jpg"},
+    {"cespite": "DIR0049", "seriale": "760CN20G06D0008", "modello": "RugGear RG760", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone Rugged", "destinazione": "MCX Cloud", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/RugGear RG760.jpg"},
+    {"cespite": "DIR0050", "seriale": "356332280384832", "modello": "CrossCall Core-Z5", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone Rugged 5G", "destinazione": "MCX Cloud", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/CrossCall Core-Z5.jpg"},
+    {"cespite": "DIR0051", "seriale": "530322260412", "modello": "i.safe MOBILE 530RG", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "Android", "specifiche": "Smartphone ATEX", "destinazione": "RIM", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/i.safe MOBILE 530RG.jpg"},
     {"cespite": "DIR0052", "seriale": "826TXV5130", "modello": "Motorola TETRA MTP6650 UHF", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Terminale TETRA", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Motorola TETRA MTP6650 UHF.jpg"},
-    {"cespite": "DIR0053", "seriale": "A0329", "modello": "Puma T3 Plus TETRA DM/410-470", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Terminale TETRA Leonardo", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Puma T3 Plus TETRA DM410-470.jpg"},
+    {"cespite": "DIR0053", "seriale": "A0329", "modello": "Puma T3 Plus TETRA", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Terminale TETRA Leonardo", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Puma T3 Plus TETRA DM410-470.jpg"},
     {"cespite": "DIR0055", "seriale": "14O11A0641", "modello": "Hytera PD785G DMR VHF Radio", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Radio DMR VHF", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Hytera PD785G DMR VHF Radio.jpg"},
     {"cespite": "DIR0056", "seriale": "B7910627", "modello": "KENWOOD DMR VHF Radio", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Radio DMR VHF", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/KENWOOD DMR VHF Radio.png"},
     {"cespite": "DIR0057", "seriale": "871TWRQ927", "modello": "Motorola DMR DP4801E VHF Radio", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Radio DMR VHF", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Motorola DMR DP4801E VHF Radio.jpg"},
@@ -79,9 +79,9 @@ DISPOSITIVI_INIZIALI = [
     {"cespite": "DIR0059", "seriale": "A0027", "modello": "DTA Node 470 L/2 C", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Stazione Base TETRA", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/DTA Node 470 L2 C.jpg"},
     {"cespite": "DIR0060", "seriale": "143633", "modello": "DTA7000 V3LPW121", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Stazione Base DMR", "destinazione": "Radio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/DTA7000 V3LPW121.jpg"},
     {"cespite": "DIR0061", "seriale": "4YJ106D2A102E", "modello": "NETGEAR Switch Series 300", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Switch PoE", "destinazione": "Rete", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/NETGEAR Switch Series 300.jpg"},
-    {"cespite": "DIR0062", "seriale": "S01-1440788-I", "modello": "SONY Extra Bass Speakers (SRS-XB23)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Diffusore Bluetooth", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Speaker Portatile Wireless Sony SRS-XB23.jpg"},
+    {"cespite": "DIR0062", "seriale": "S01-1440788-I", "modello": "SONY Extra Bass Speakers", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Diffusore Bluetooth", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Speaker Portatile Wireless Sony SRS-XB23.jpg"},
     {"cespite": "DIR0063", "seriale": "1836GG00RNG8", "modello": "LOGITECH Speakers Z150", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Altoparlanti stereo", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/LOGITECH Speakers Z150.jpg"},
-    {"cespite": "DIR0064", "seriale": "1AAN003578-1", "modello": "MONACOR Speakers (MKS-26/SW)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Diffusori da parete", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/MONACOR Speakers (MKS-26SW).jpg"},
+    {"cespite": "DIR0064", "seriale": "1AAN003578-1", "modello": "MONACOR Speakers", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Diffusori da parete", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/MONACOR Speakers (MKS-26SW).jpg"},
     {"cespite": "DIR0066", "seriale": "G60A0519", "modello": "eAm4000 (Amplificatore Audio)", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Amplificatore Audio", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/eAm4000 (Amplificatore Audio).jpg"},
     {"cespite": "DIR0067", "seriale": "36120-0052930", "modello": "aAm4000 AC Adapter", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Alimentatore AC/DC", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/aAm4000 AC Adapter.jpg"},
     {"cespite": "DIR0068", "seriale": "8030692601188", "modello": "EMPIRE DESK-100 Microphone", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "", "password": "", "os": "", "specifiche": "Microfono da tavolo", "destinazione": "Audio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Desktop Microphone eAD4000.jpg"},
@@ -98,7 +98,7 @@ DISPOSITIVI_INIZIALI = [
     {"cespite": "DIR0080", "seriale": "3CQ1420P34", "modello": "hp p34hc g4", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "/", "specifiche": "Display Ultrawide 34", "destinazione": "Showroom", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/hp p34hc g4.jpg"},
     {"cespite": "DIR0081", "seriale": "CZC3411SFF", "modello": "HP Pro SFF 400 G9", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Demo", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Desktop SFF", "destinazione": "Ufficio", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/HP Pro SFF 400 G9.jpg"},
     {"cespite": "DIR0082", "seriale": "CZC2489IDS", "modello": "HP Z2 Mini G9 P IDS", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Demo", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Mini Workstation", "destinazione": "Showroom", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/HP Z2 Mini G9 P IDS.jpg"},
-    {"cespite": "DIR0083", "seriale": "RBMRCG006602FJC", "modello": "ASUS MINI PC PN64-bb7004MDE", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "MCX", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Mini PC PN64", "destinazione": "Showroom", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
+    {"cespite": "DIR0083", "seriale": "RBMRCG006602FJC", "modello": "ASUS MINI PC PN64", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "MCX", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Mini PC PN64", "destinazione": "Showroom", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
     {"cespite": "DIR0084", "seriale": "S3ARAC001875R6J", "modello": "Asus Nuc 13 i7-1360P", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Demo", "password": "Leonardo.1", "os": "Win 11", "specifiche": "NUC Kit i7", "destinazione": "Showroom", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Asus Nuc 13 I7-1360P.jpg"},
     {"cespite": "DIR0085", "seriale": "KVM4K-8P-2024", "modello": "KVM-Switch", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "/", "password": "/", "os": "/", "specifiche": "KVM HDMI/USB", "destinazione": "Regia", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/KVM-Switch.jpg"},
     {"cespite": "DIR0086", "seriale": "012398457153", "modello": "Microsoft Surface Pro 10 for Business", "ubicazione": "Laurentina", "ultima_rilevazione": "01/10/2026", "utente": "Demo", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Tablet Touch", "destinazione": "Showroom", "rda": "RDA: 3100146238 | OdA: 8000308445", "foto_url": "/Microsoft Surface Pro 10 for Business.jpg"},
@@ -192,9 +192,321 @@ class AssetModel(BaseModel):
 class ExportIdsModel(BaseModel):
     ids: List[int]
 
-@app.get("/")
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Asset & Hardware Directory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>.cursor-grab { cursor: grab; } .cursor-grabbing { cursor: grabbing; }</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <nav class="bg-slate-900 text-white p-4 shadow">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <div class="font-bold text-lg tracking-wide">Hardware & Software Directory (Laurentina, Firenze, Chieti, Siracusa, Genova)</div>
+      <div id="authStatus"><button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-xs px-3 py-1.5 rounded font-semibold transition">🔒 Login Admin</button></div>
+    </div>
+  </nav>
+
+  <div class="max-w-5xl mx-auto p-6">
+    <!-- BARRA PULITA CON ESPORTAZIONE A COMPARSA -->
+    <div class="mb-6 bg-white rounded-xl p-4 shadow-sm border flex justify-between items-center gap-3">
+      <div id="pannelloSelezione" class="hidden flex items-center gap-4 bg-blue-900 text-white px-4 py-2 rounded-lg shadow">
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+          <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelezionaTutti(this)" class="w-4 h-4 rounded text-emerald-500 cursor-pointer">
+          <span class="uppercase">SELEZIONA TUTTI</span>
+        </label>
+        <span id="counterSelezionati" class="text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-bold">0 selezionati</span>
+        <button onclick="esportaExcelSelezionati()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-1.5 rounded-lg font-bold">⬇️ Conferma e Scarica</button>
+      </div>
+      <div>
+        <button id="btnAttivaSelezione" onclick="attivaModalitaSelezione()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md transition uppercase tracking-wider">📊 Esporta Excel / CSV</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+      <h1 class="text-xl font-bold mb-3 text-slate-900">Ricerca Asset Hardware & Licenze</h1>
+      <div class="flex gap-2">
+        <input id="searchQuery" type="text" placeholder="Cerca per Cespite, Seriale, Modello, Software, Sede o Assegnatario..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onkeydown="if(event.key==='Enter')eseguiRicerca()">
+        <button onclick="eseguiRicerca()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow">Cerca</button>
+      </div>
+    </div>
+
+    <!-- SEZIONE LICENZE NON ASSEGNATE -->
+    <div class="mb-6 bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-xl p-5 shadow-sm border border-indigo-900">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">📜</span>
+          <div>
+            <h2 class="font-bold text-sm">Licenze non assegnate</h2>
+            <p class="text-xs text-indigo-200">Piattaforme, gateway e bundle software slegati da singoli apparati fisici.</p>
+          </div>
+        </div>
+        <button onclick="togglePiattaformeGlobali()" id="btnTogglePiattaforme" class="bg-indigo-600 hover:bg-indigo-700 text-xs px-4 py-2 rounded-lg font-semibold shadow transition">📁 Visualizza Licenze non assegnate</button>
+      </div>
+      <div id="containerPiattaformeGlobali" class="hidden mt-4 pt-4 border-t border-indigo-800 space-y-3"></div>
+    </div>
+
+    <div id="adminActions" class="hidden mb-6 flex gap-2">
+      <button onclick="apriFormNuovo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">➕ Aggiungi Nuovo Asset</button>
+    </div>
+
+    <div id="risultati" class="space-y-4"></div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="fixed inset-0 bg-black/40 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-xl p-6 w-96 shadow-2xl border">
+      <h3 class="text-lg font-bold mb-4 text-slate-900">Accesso Admin</h3>
+      <div class="space-y-3">
+        <input id="loginUser" type="text" placeholder="Utente" class="w-full border rounded px-3 py-1.5 text-sm">
+        <input id="loginPass" type="password" placeholder="Password" class="w-full border rounded px-3 py-1.5 text-sm">
+        <p id="loginError" class="text-xs text-red-500 hidden">Credenziali errate</p>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeLoginModal()" class="px-3 py-1.5 text-sm text-slate-600">Annulla</button>
+        <button onclick="eseguiLogin()" class="bg-blue-600 text-white px-4 py-1.5 text-sm rounded font-semibold">Accedi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ASSET -->
+  <div id="assetModal" class="fixed inset-0 pointer-events-none hidden z-50">
+    <div id="assetModalBox" class="pointer-events-auto absolute bg-white rounded-2xl shadow-2xl border w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden" style="top: 50px; left: calc(50% - 288px);">
+      <div id="modalHeader" class="bg-slate-100 px-6 py-3.5 border-b flex justify-between items-center cursor-grab">
+        <h3 id="modalTitle" class="font-bold text-slate-900 text-sm">Gestione Asset</h3>
+        <button onclick="closeAssetModal()" class="text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="formId">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold">Cespite *</label><input id="formCespite" type="text" class="w-full border rounded px-2.5 py-1.5 font-mono"></div>
+          <div><label class="text-xs font-semibold">Seriale *</label><input id="formSeriale" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold">Modello *</label><input id="formModello" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Ubicazione</label><input id="formUbicazione" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Ultima Rilevazione</label><input id="formRilevazione" type="text" class="w-full border rounded px-2.5 py-1.5 text-xs bg-slate-50" readonly></div>
+          <div><label class="text-xs font-semibold">Utente</label><input id="formUtente" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Password</label><input id="formPassword" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">OS</label><input id="formOS" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">RDA & OdA</label><input id="formRDA" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold">Specifiche</label><input id="formSpecifiche" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold">Destinazione</label><input id="formDestinazione" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2 border-t pt-3">
+            <label class="text-xs font-semibold block mb-1">🖼️ Carica Foto</label>
+            <div class="flex gap-2 items-center">
+              <input id="fileFotoInput" type="file" accept="image/*" class="text-xs">
+              <button type="button" onclick="caricaFotoLocale()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded">Carica</button>
+            </div>
+            <input id="formFoto" type="hidden">
+            <p id="fotoStatus" class="text-xs text-slate-500 mt-1 italic"></p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-6 py-3 border-t flex justify-between items-center">
+        <button id="btnEliminaModal" type="button" onclick="eliminaAssetDaForm()" class="hidden bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold">Elimina</button>
+        <div class="flex gap-2">
+          <button onclick="closeAssetModal()" class="px-3 py-1.5 text-sm">Annulla</button>
+          <button onclick="salvaDatiAsset()" class="bg-blue-600 text-white px-5 py-1.5 text-sm rounded">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let loggedUser = null, loggedPass = null, currentResults = [], idSelezionati = new Set(), modalitaSelezioneAttiva = false;
+
+    function openLoginModal() { document.getElementById("loginModal").classList.remove("hidden"); }
+    function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); }
+    function closeAssetModal() { document.getElementById("assetModal").classList.add("hidden"); }
+
+    function attivaModalitaSelezione() {
+      modalitaSelezioneAttiva = !modalitaSelezioneAttiva;
+      const pannello = document.getElementById("pannelloSelezione");
+      const btn = document.getElementById("btnAttivaSelezione");
+      if (modalitaSelezioneAttiva) {
+        pannello.classList.remove("hidden");
+        btn.innerText = "❌ Annulla Esportazione";
+        btn.className = "bg-rose-600 hover:bg-rose-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md uppercase tracking-wider";
+      } else {
+        pannello.classList.add("hidden");
+        btn.innerText = "📊 Esporta Excel / CSV";
+        btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md uppercase tracking-wider";
+        idSelezionati.clear();
+      }
+      renderizzaVista();
+    }
+
+    function toggleSelezionaTutti(master) {
+      document.querySelectorAll(".item-checkbox").forEach(cb => {
+        cb.checked = master.checked;
+        const id = parseInt(cb.dataset.id);
+        if (master.checked) idSelezionati.add(id); else idSelezionati.delete(id);
+      });
+      document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
+    }
+
+    function gestisciSingolaSelezione(cb) {
+      const id = parseInt(cb.dataset.id);
+      if (cb.checked) idSelezionati.add(id); else { idSelezionati.delete(id); document.getElementById("selectAllCheckbox").checked = false; }
+      document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
+    }
+
+    async function esportaExcelSelezionati() {
+      if (idSelezionati.size === 0) { alert("Seleziona almeno un dispositivo!"); return; }
+      const res = await fetch("/esporta_excel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: Array.from(idSelezionati) }) });
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "inventario_selezionato.csv"; document.body.appendChild(a); a.click(); a.remove();
+        attivaModalitaSelezione();
+      }
+    }
+
+    async function togglePiattaformeGlobali() {
+      const container = document.getElementById("containerPiattaformeGlobali");
+      const btn = document.getElementById("btnTogglePiattaforme");
+      if (container.classList.contains("hidden")) {
+        try {
+          const res = await fetch("/piattaforme_globali");
+          const items = await res.json();
+          if (items.length === 0) {
+            container.innerHTML = "<p class='text-xs text-indigo-200'>Nessuna licenza non assegnata.</p>";
+          } else {
+            container.innerHTML = items.map(lic => `
+              <div class="bg-indigo-950/80 rounded-lg p-3.5 border border-indigo-700/50 text-xs text-slate-100 flex justify-between items-center">
+                <div>
+                  <h4 class="font-bold text-sm text-white">${lic.nome_software}</h4>
+                  <p class="text-indigo-200">Account: ${lic.account || '-'} | Pwd: ${lic.password || '-'}</p>
+                </div>
+              </div>
+            `).join("");
+          }
+        } catch(e) { container.innerHTML = "<p class='text-xs text-red-300'>Errore caricamento.</p>"; }
+        container.classList.remove("hidden");
+        btn.innerText = "📁 Nascondi Licenze";
+      } else {
+        container.classList.add("hidden");
+        btn.innerText = "📁 Visualizza Licenze non assegnate";
+      }
+    }
+
+    function eseguiLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      if (u === "Terminee" && p === "Eli0105!") {
+        loggedUser = u; loggedPass = p;
+        document.getElementById("authStatus").innerHTML = `<span class="text-xs text-emerald-400 font-semibold">Connesso: ${u}</span>`;
+        document.getElementById("adminActions").classList.remove("hidden");
+        closeLoginModal(); eseguiRicerca();
+      } else { document.getElementById("loginError").classList.remove("hidden"); }
+    }
+
+    async function eseguiRicerca() {
+      const q = document.getElementById("searchQuery").value.trim();
+      const res = await fetch(`/cerca?testo=${encodeURIComponent(q)}`);
+      currentResults = await res.json();
+      renderizzaVista();
+    }
+
+    function renderizzaVista() {
+      const cont = document.getElementById("risultati");
+      if (!currentResults.length) { cont.innerHTML = "<div class='p-6 bg-white rounded border text-center'>Nessun bene trovato.</div>"; return; }
+      cont.innerHTML = currentResults.map(item => {
+        const isChecked = idSelezionati.has(item.id) ? "checked" : "";
+        const checkboxHtml = modalitaSelezioneAttiva ? `<input type="checkbox" data-id="${item.id}" ${isChecked} onclick="gestisciSingolaSelezione(this)" class="item-checkbox w-5 h-5 rounded text-blue-600 cursor-pointer mr-3">` : '';
+        return `
+        <div class="bg-white rounded-xl shadow-sm border p-5 flex items-center justify-between">
+          <div class="flex items-center w-full">
+            ${checkboxHtml}
+            <div class="flex-grow">
+              <div class="flex justify-between items-start">
+                <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">${item.ubicazione || '-'}</span>
+                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold">✏️ Modifica</button>` : ''}
+              </div>
+              <h2 class="text-lg font-bold mt-1">${item.modello}</h2>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs mt-2 text-slate-600">
+                <p><strong>Cespite:</strong> ${item.cespite || '-'}</p>
+                <p><strong>Seriale:</strong> <span class="font-mono font-semibold">${item.seriale || '-'}</span></p>
+                <p><strong>Utente:</strong> ${item.utente || '-'}</p>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function caricaFotoLocale() {
+      const f = document.getElementById("fileFotoInput").files[0];
+      if (!f) return alert("Seleziona file");
+      const fd = new FormData(); fd.append("file", f);
+      const res = await fetch("/upload_foto", { method: "POST", headers: { "auth-user": loggedUser, "auth-pass": loggedPass }, body: fd });
+      if (res.ok) { const d = await res.json(); document.getElementById("formFoto").value = d.url; document.getElementById("fotoStatus").innerText = "Caricata!"; }
+    }
+
+    async function salvaDatiAsset() {
+      const payload = {
+        id: document.getElementById("formId").value ? parseInt(document.getElementById("formId").value) : null,
+        cespite: document.getElementById("formCespite").value,
+        seriale: document.getElementById("formSeriale").value,
+        modello: document.getElementById("formModello").value,
+        ubicazione: document.getElementById("formUbicazione").value,
+        ultima_rilevazione: "01/10/2026",
+        utente: document.getElementById("formUtente").value,
+        password: document.getElementById("formPassword").value,
+        os: document.getElementById("formOS").value,
+        specifiche: document.getElementById("formSpecifiche").value,
+        destinazione: document.getElementById("formDestinazione").value,
+        rda: document.getElementById("formRDA").value,
+        foto_url: document.getElementById("formFoto").value
+      };
+      const res = await fetch("/salva", { method: "POST", headers: { "Content-Type": "application/json", "auth-user": loggedUser, "auth-pass": loggedPass }, body: JSON.stringify(payload) });
+      if (res.ok) { closeAssetModal(); eseguiRicerca(); } else { alert("Errore salvataggio o non autorizzato"); }
+    }
+
+    function apriFormModifica(item) {
+      document.getElementById("formId").value = item.id;
+      document.getElementById("formCespite").value = item.cespite || "";
+      document.getElementById("formSeriale").value = item.seriale || "";
+      document.getElementById("formModello").value = item.modello || "";
+      document.getElementById("formUbicazione").value = item.ubicazione || "";
+      document.getElementById("formUtente").value = item.utente || "";
+      document.getElementById("formPassword").value = item.password || "";
+      document.getElementById("formOS").value = item.os || "";
+      document.getElementById("formRDA").value = item.rda || "";
+      document.getElementById("formSpecifiche").value = item.specifiche || "";
+      document.getElementById("formDestinazione").value = item.destinazione || "";
+      document.getElementById("formFoto").value = item.foto_url || "";
+      document.getElementById("btnEliminaModal").classList.remove("hidden");
+      document.getElementById("assetModal").classList.remove("hidden");
+    }
+
+    async function apriFormNuovo() {
+      document.getElementById("formId").value = "";
+      document.getElementById("formCespite").value = "";
+      document.getElementById("formSeriale").value = "";
+      document.getElementById("formModello").value = "";
+      document.getElementById("formUbicazione").value = "Laurentina";
+      document.getElementById("formUtente").value = "";
+      document.getElementById("formPassword").value = "";
+      document.getElementById("formOS").value = "";
+      document.getElementById("formRDA").value = "";
+      document.getElementById("formSpecifiche").value = "";
+      document.getElementById("formDestinazione").value = "";
+      document.getElementById("formFoto").value = "";
+      document.getElementById("btnEliminaModal").classList.add("hidden");
+      document.getElementById("assetModal").classList.remove("hidden");
+    }
+
+    window.onload = () => eseguiRicerca();
+  </script>
+</body>
+</html>
+"""
+
+@app.get("/", response_class=HTMLResponse)
 def home():
-    return FileResponse("index.html")
+    return HTML_TEMPLATE
 
 @app.get("/cerca")
 def cerca(testo: str = ""):
@@ -203,6 +515,15 @@ def cerca(testo: str = ""):
     query = "SELECT * FROM inventario WHERE cespite LIKE ? OR seriale LIKE ? OR modello LIKE ? OR ubicazione LIKE ? OR utente LIKE ? ORDER BY id ASC"
     param = f"%{testo}%"
     rows = c.execute(query, (param, param, param, param, param)).fetchall()
+    res = [dict(r) for r in rows]
+    conn.close()
+    return res
+
+@app.get("/piattaforme_globali")
+def piattaforme_globali():
+    conn = get_db()
+    c = conn.cursor()
+    rows = c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = 'GLOBALE'").fetchall()
     res = [dict(r) for r in rows]
     conn.close()
     return res
