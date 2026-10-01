@@ -198,6 +198,19 @@ class AssetModel(BaseModel):
     rda: Optional[str] = ""
     foto_url: Optional[str] = ""
 
+class LicenzaModel(BaseModel):
+    id: Optional[int] = None
+    seriale_macchina: str
+    nome_software: str
+    tipologia: Optional[str] = ""
+    tipo_licenza: Optional[str] = ""
+    modello_macchina: Optional[str] = ""
+    locazione: Optional[str] = ""
+    account: Optional[str] = ""
+    password: Optional[str] = ""
+    note: Optional[str] = ""
+    fonte: Optional[str] = ""
+
 class ExportIdsModel(BaseModel):
     ids: List[int]
 
@@ -211,6 +224,14 @@ HTML_TEMPLATE = """
   <style>.cursor-grab { cursor: grab; } .cursor-grabbing { cursor: grabbing; }</style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <div id="toastSuccess" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999;" class="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-emerald-400">
+    <div>
+      <div id="toastTitle" class="font-bold text-sm">Operazione completata</div>
+      <div id="toastMessage" class="text-xs text-emerald-100">Modifiche salvate con successo!</div>
+    </div>
+  </div>
+
   <nav class="bg-slate-900 text-white p-4 shadow">
     <div class="max-w-5xl mx-auto flex justify-between items-center">
       <div class="font-bold text-lg tracking-wide">Hardware & Software Directory (Laurentina, Firenze, Chieti, Siracusa, Genova)</div>
@@ -234,12 +255,23 @@ HTML_TEMPLATE = """
       </div>
     </div>
 
-    <!-- RICERCA -->
+    <!-- RICERCA E FILTRO ORDINA PER -->
     <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
       <h1 class="text-xl font-bold mb-3 text-slate-900">Ricerca Asset Hardware & Licenze</h1>
-      <div class="flex gap-2">
-        <input id="searchQuery" type="text" placeholder="Cerca per Cespite, Seriale, Modello, Software, Sede o Assegnatario..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onkeydown="if(event.key==='Enter')eseguiRicerca()">
-        <button onclick="eseguiRicerca()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow">Cerca</button>
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="flex-grow flex gap-2">
+          <input id="searchQuery" type="text" placeholder="Cerca per Cespite, Seriale, Modello, Software, Sede o Assegnatario..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onkeydown="if(event.key==='Enter')eseguiRicerca()">
+          <button onclick="eseguiRicerca()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow">Cerca</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold text-slate-500 whitespace-nowrap">Ordina per:</label>
+          <select id="sortFilter" onchange="applicaOrdinamento()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="modello_asc">Modello (A → Z)</option>
+            <option value="modello_desc">Modello (Z → A)</option>
+            <option value="cespite_asc">Cespite / CAPEX (Crescente)</option>
+            <option value="rilevazione_desc">Ultima Rilevazione (Più recenti)</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -259,7 +291,8 @@ HTML_TEMPLATE = """
     </div>
 
     <div id="adminActions" class="hidden mb-6 flex gap-2">
-      <button onclick="apriFormNuovo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">➕ Aggiungi Nuovo Asset</button>
+      <button onclick="apriFormNuovaLicenza()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">📜 Aggiungi Licenza</button>
+      <button onclick="apriFormNuovo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">➕ Aggiungi Asset</button>
     </div>
 
     <div id="risultati" class="space-y-4"></div>
@@ -321,10 +354,40 @@ HTML_TEMPLATE = """
         </div>
       </div>
       <div class="bg-slate-50 px-6 py-3 border-t flex justify-between items-center">
-        <button id="btnEliminaModal" type="button" onclick="eliminaAssetDaForm()" class="hidden bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold">Elimina</button>
+        <button id="btnEliminaModal" type="button" onclick="eliminaAssetDaForm()" class="hidden bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold border border-rose-200">🗑 Elimina Asset</button>
         <div class="flex gap-2">
-          <button onclick="closeAssetModal()" class="px-3 py-1.5 text-sm">Annulla</button>
-          <button onclick="salvaDatiAsset()" class="bg-blue-600 text-white px-5 py-1.5 text-sm rounded">Salva</button>
+          <button onclick="closeAssetModal()" class="px-3 py-1.5 text-sm text-slate-600">Annulla</button>
+          <button onclick="salvaDatiAsset()" class="bg-blue-600 text-white px-5 py-1.5 text-sm rounded font-semibold">Salva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LICENZA -->
+  <div id="licenzaModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl border max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 id="licModalTitle" class="text-base font-bold text-slate-900">Gestione Licenza</h3>
+        <button onclick="closeLicenzaModal()" class="text-xl font-bold">&times;</button>
+      </div>
+      <input type="hidden" id="licId">
+      <div class="space-y-3 text-sm">
+        <div><label class="text-xs font-semibold">Seriale Macchina (o GLOBALE)</label><input id="licSeriale" type="text" class="w-full border rounded px-3 py-1.5 font-mono"></div>
+        <div><label class="text-xs font-semibold">Nome Software</label><input id="licNome" type="text" class="w-full border rounded px-3 py-1.5"></div>
+        <div><label class="text-xs font-semibold">Tipologia</label><input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5"></div>
+        <div><label class="text-xs font-semibold">Tipo Licenza</label><input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-xs font-semibold">Account</label><input id="licAccount" type="text" class="w-full border rounded px-3 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Password</label><input id="licPassword" type="text" class="w-full border rounded px-3 py-1.5"></div>
+        </div>
+        <div><label class="text-xs font-semibold">Note</label><textarea id="licNote" class="w-full border rounded px-3 py-1.5 text-xs h-16"></textarea></div>
+        <div><label class="text-xs font-semibold">Fonte</label><input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs"></div>
+      </div>
+      <div class="flex justify-between items-center mt-5 border-t pt-3">
+        <button id="btnEliminaLic" onclick="eliminaLicenzaDaForm()" class="hidden bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold border border-rose-200">🗑 Elimina Licenza</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeLicenzaModal()" class="px-3.5 py-1.5 text-sm">Annulla</button>
+          <button onclick="salvaNuovaLicenza()" class="bg-indigo-600 text-white px-5 py-1.5 text-sm rounded font-semibold">Salva Licenza</button>
         </div>
       </div>
     </div>
@@ -337,6 +400,7 @@ HTML_TEMPLATE = """
     function openLoginModal() { document.getElementById("loginModal").classList.remove("hidden"); }
     function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); }
     function closeAssetModal() { document.getElementById("assetModal").classList.add("hidden"); }
+    function closeLicenzaModal() { document.getElementById("licenzaModal").classList.add("hidden"); }
 
     function attivaModalitaSelezione() {
       modalitaSelezioneAttiva = !modalitaSelezioneAttiva;
@@ -397,6 +461,7 @@ HTML_TEMPLATE = """
                   <h4 class="font-bold text-sm text-white">${lic.nome_software}</h4>
                   <p class="text-indigo-200">Tipo: ${lic.tipo_licenza || '-'} | Account: ${lic.account || '-'} | Pwd: ${lic.password || '-'}</p>
                 </div>
+                ${loggedUser ? `<button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded font-semibold">✏️ Modifica</button>` : ''}
               </div>
             `).join("");
           }
@@ -406,6 +471,73 @@ HTML_TEMPLATE = """
       } else {
         container.classList.add("hidden");
         btn.innerText = "📁 Visualizza Licenze non assegnate";
+      }
+    }
+
+    function apriFormNuovaLicenza() {
+      document.getElementById("licModalTitle").innerText = "➕ Aggiungi Licenza";
+      document.getElementById("licId").value = "";
+      document.getElementById("licSeriale").value = "GLOBALE";
+      document.getElementById("licNome").value = "";
+      document.getElementById("licTipologia").value = "";
+      document.getElementById("licTipo").value = "";
+      document.getElementById("licAccount").value = "";
+      document.getElementById("licPassword").value = "";
+      document.getElementById("licNote").value = "";
+      document.getElementById("licFonte").value = "";
+      document.getElementById("btnEliminaLic").classList.add("hidden");
+      document.getElementById("licenzaModal").classList.remove("hidden");
+    }
+
+    function apriFormModificaLicenza(lic) {
+      document.getElementById("licModalTitle").innerText = "✏ Modifica Licenza #" + lic.id;
+      document.getElementById("licId").value = lic.id;
+      document.getElementById("licSeriale").value = lic.seriale_macchina || "";
+      document.getElementById("licNome").value = lic.nome_software || "";
+      document.getElementById("licTipologia").value = lic.tipologia || "";
+      document.getElementById("licTipo").value = lic.tipo_licenza || "";
+      document.getElementById("licAccount").value = lic.account || "";
+      document.getElementById("licPassword").value = lic.password || "";
+      document.getElementById("licNote").value = lic.note || "";
+      document.getElementById("licFonte").value = lic.fonte || "";
+      document.getElementById("btnEliminaLic").classList.remove("hidden");
+      document.getElementById("licenzaModal").classList.remove("hidden");
+    }
+
+    async function salvaNuovaLicenza() {
+      const payload = {
+        id: document.getElementById("licId").value ? parseInt(document.getElementById("licId").value) : null,
+        seriale_macchina: document.getElementById("licSeriale").value,
+        nome_software: document.getElementById("licNome").value,
+        tipologia: document.getElementById("licTipologia").value,
+        tipo_licenza: document.getElementById("licTipo").value,
+        account: document.getElementById("licAccount").value,
+        password: document.getElementById("licPassword").value,
+        note: document.getElementById("licNote").value,
+        fonte: document.getElementById("licFonte").value
+      };
+      const res = await fetch("/salva_licenza", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "auth-user": loggedUser, "auth-pass": loggedPass },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        closeLicenzaModal();
+        eseguiRicerca();
+        const container = document.getElementById("containerPiattaformeGlobali");
+        if (!container.classList.contains("hidden")) { container.classList.add("hidden"); togglePiattaformeGlobali(); }
+      } else { alert("Errore salvataggio licenza"); }
+    }
+
+    async function eliminaLicenzaDaForm() {
+      const id = document.getElementById("licId").value;
+      if (!confirm("Eliminare questa licenza?")) return;
+      const res = await fetch(`/elimina_licenza/${id}`, { method: "DELETE", headers: { "auth-user": loggedUser, "auth-pass": loggedPass } });
+      if (res.ok) {
+        closeLicenzaModal();
+        eseguiRicerca();
+        const container = document.getElementById("containerPiattaformeGlobali");
+        if (!container.classList.contains("hidden")) { container.classList.add("hidden"); togglePiattaformeGlobali(); }
       }
     }
 
@@ -436,6 +568,18 @@ HTML_TEMPLATE = """
       const res = await fetch(`/cerca?testo=${encodeURIComponent(q)}`);
       currentResults = await res.json();
       currentPage = 1;
+      applicaOrdinamento();
+    }
+
+    function applicaOrdinamento() {
+      const criterio = document.getElementById("sortFilter").value;
+      currentResults.sort((a, b) => {
+        if (criterio === "modello_asc") return (a.modello || "").localeCompare(b.modello || "");
+        if (criterio === "modello_desc") return (b.modello || "").localeCompare(a.modello || "");
+        if (criterio === "cespite_asc") return (a.cespite || "").localeCompare(b.cespite || "", undefined, { numeric: true });
+        if (criterio === "rilevazione_desc") return (b.id || 0) - (a.id || 0);
+        return 0;
+      });
       renderizzaVista();
     }
 
@@ -554,6 +698,13 @@ HTML_TEMPLATE = """
       if (res.ok) { closeAssetModal(); eseguiRicerca(); } else { alert("Errore salvataggio o non autorizzato"); }
     }
 
+    async function eliminaAssetDaForm() {
+      const id = document.getElementById("formId").value;
+      if (!confirm("Eliminare definitivamente questo asset?")) return;
+      const res = await fetch(`/elimina/${id}`, { method: "DELETE", headers: { "auth-user": loggedUser, "auth-pass": loggedPass } });
+      if (res.ok) { closeAssetModal(); eseguiRicerca(); } else { alert("Errore eliminazione"); }
+    }
+
     function apriFormModifica(item) {
       document.getElementById("formId").value = item.id;
       document.getElementById("formCespite").value = item.cespite || "";
@@ -651,6 +802,50 @@ def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (asset.cespite, asset.seriale, asset.modello, asset.ubicazione, asset.ultima_rilevazione,
               asset.utente, asset.password, asset.os, asset.specifiche, asset.destinazione, asset.rda, asset.foto_url))
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+@app.delete("/elimina/{asset_id}")
+def elimina(asset_id: int, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
+    if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("DELETE FROM inventario WHERE id=?", (asset_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+@app.post("/salva_licenza")
+def salva_licenza(licenza: LicenzaModel, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
+    if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+    conn = get_db()
+    c = conn.cursor()
+    if licenza.id:
+        c.execute("""
+            UPDATE licenze SET seriale_macchina=?, nome_software=?, tipologia=?, tipo_licenza=?,
+            account=?, password=?, note=?, fonte=? WHERE id=?
+        """, (licenza.seriale_macchina, licenza.nome_software, licenza.tipologia, licenza.tipo_licenza,
+              licenza.account, licenza.password, licenza.note, licenza.fonte, licenza.id))
+    else:
+        c.execute("""
+            INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, account, password, note, fonte)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (licenza.seriale_macchina, licenza.nome_software, licenza.tipologia, licenza.tipo_licenza,
+              licenza.account, licenza.password, licenza.note, licenza.fonte))
+    conn.commit()
+    conn.close()
+    return {"status": "ok"}
+
+@app.delete("/elimina_licenza/{licenza_id}")
+def elimina_licenza(licenza_id: int, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
+    if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("DELETE FROM licenze WHERE id=?", (licenza_id,))
     conn.commit()
     conn.close()
     return {"status": "ok"}
