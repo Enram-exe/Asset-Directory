@@ -2,7 +2,7 @@ import os
 import sqlite3
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
@@ -320,9 +320,8 @@ def esporta_excel(data: ExportIdsModel):
         })
 
     df = pd.DataFrame(lista_dati)
-    file_path = "inventario_selezionato.xlsx"
-    df.to_excel(file_path, index=False)
-    return FileResponse(file_path, filename="inventario_dispositivi.xlsx", media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    csv_data = df.to_csv(index=False, sep=';', encoding='utf-8-sig')
+    return Response(content=csv_data, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=inventario_selezionato.csv"})
 
 @app.get("/piattaforme_globali")
 def piattaforme_globali():
