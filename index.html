@@ -79,7 +79,7 @@
       </div>
       <div>
         <button onclick="esportaExcelSelezionati()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded-lg font-semibold shadow flex items-center gap-2 transition">
-          <span>📊 Esporta Excel (Specifiche Selezionate)</span>
+          <span>📊 Esporta Excel / CSV (Specifiche Selezionate)</span>
         </button>
       </div>
     </div>
@@ -124,7 +124,6 @@
     </div>
   </div>
 
-  <!-- MODALS (Login, Asset, Licenze) -->
   <div id="loginModal" class="fixed inset-0 bg-black/40 flex items-center justify-center hidden z-50">
     <div class="bg-white rounded-xl p-6 w-96 shadow-2xl border">
       <h3 class="text-lg font-bold mb-4 text-slate-900">Accesso Gestione Cespiti & Licenze</h3>
@@ -480,7 +479,6 @@
     }
 
     function aggiornaContatoreSelezionati() {
-      document.getElementById("counterSelezionati.innerText = `${idSelezionati.size} selezionati`"; // fix tag
       document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
     }
 
@@ -497,13 +495,13 @@
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = "inventario_dispositivi_selezionati.xlsx";
+          a.download = "inventario_selezionato.csv";
           document.body.appendChild(a);
           a.click();
           a.remove();
-          mostraNotificaSuccesso("Esportazione completata", "File Excel scaricato con successo!");
+          mostraNotificaSuccesso("Esportazione completata", "File scaricato con successo!");
         } else {
-          alert("Errore durante l'esportazione Excel");
+          alert("Errore durante l'esportazione");
         }
       } catch (e) {
         alert("Errore di connessione");
