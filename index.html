@@ -15,6 +15,7 @@
     </div>
   </div>
 
+  <!-- NAVBAR CON TITOLO PULITO -->
   <nav class="bg-slate-900 text-white p-4 shadow">
     <div class="max-w-5xl mx-auto flex justify-between items-center">
       <div class="font-bold text-lg tracking-wide">Hardware & Software Directory</div>
@@ -80,7 +81,7 @@
 
     <div id="risultati" class="space-y-4"></div>
 
-    <!-- PAGINAZIONE ORDINATA -->
+    <!-- PAGINAZIONE PERFETTA E ORDINATA -->
     <div id="paginationBar" class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-sm hidden">
       <div id="paginationInfo" class="text-xs font-medium text-slate-500 whitespace-nowrap"></div>
       <div id="pageControls" class="flex flex-wrap items-center justify-center gap-1"></div>
@@ -470,7 +471,11 @@
       if (!f) return alert("Seleziona file");
       const fd = new FormData(); fd.append("file", f);
       const res = await fetch("/upload_foto", { method: "POST", headers: { "auth-user": loggedUser, "auth-pass": loggedPass }, body: fd });
-      if (res.ok) { const d = await res.json(); document.getElementById("formFoto").value = d.url; document.getElementById("fotoStatus").innerText = "Caricata!"; }
+      if (res.ok) {
+        const d = await res.json();
+        document.getElementById("formFoto").value = d.url;
+        document.getElementById("fotoStatus").innerText = "✅ Foto caricata e salvata!";
+      } else { alert("Errore caricamento foto"); }
     }
 
     async function salvaDatiAsset() {
@@ -513,6 +518,8 @@
       document.getElementById("formSpecifiche").value = item.specifiche || "";
       document.getElementById("formDestinazione").value = item.destinazione || "";
       document.getElementById("formFoto").value = item.foto_url || "";
+      document.getElementById("fotoStatus").innerText = item.foto_url ? "Foto presente" : "";
+      document.getElementById("fileFotoInput").value = "";
       document.getElementById("btnEliminaModal").classList.remove("hidden");
       document.getElementById("assetModal").classList.remove("hidden");
     }
@@ -530,6 +537,8 @@
       document.getElementById("formSpecifiche").value = "";
       document.getElementById("formDestinazione").value = "";
       document.getElementById("formFoto").value = "";
+      document.getElementById("fotoStatus").innerText = "";
+      document.getElementById("fileFotoInput").value = "";
       document.getElementById("btnEliminaModal").classList.add("hidden");
       document.getElementById("assetModal").classList.remove("hidden");
     }
