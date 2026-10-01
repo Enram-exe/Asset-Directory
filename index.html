@@ -611,7 +611,7 @@
         <div id="asset-card-${item.id}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 transition-all duration-300 items-center md:items-stretch">
           <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 shadow-xs flex-shrink-0 min-h-[140px]">
             ${item.foto_url 
-              ? `<img src="${item.foto_url}" class="h-32 w-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              ? `<img src="${item.foto_url}" class="h-32 w-full object-contain rounded-lg" onerror="if(this.src.endsWith('.jpg')) { this.src = this.src.replace('.jpg', '.webp'); } else if(this.src.endsWith('.webp')) { this.src = this.src.replace('.webp', '.png'); } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }">
                  <div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>`
               : `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`}
           </div>
