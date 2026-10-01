@@ -1,10 +1,11 @@
 import os
 import sqlite3
+import pandas as pd
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 
 app = FastAPI()
 
@@ -111,7 +112,7 @@ TUTTI_I_DISPOSITIVI = [
     {"cespite": "DIR0091", "seriale": "8CC4102W28", "modello": "HP Pro Mini 400 G9 (Unità 2)", "ubicazione": "Siracusa", "ultima_rilevazione": "01/10/2026", "utente": "Demo 2", "password": "Marketing2025", "os": "Win 11", "specifiche": "Mini PC ICE", "destinazione": "Siracusa", "rda": "RDA: Note Andrea | OdA: 8000308445", "foto_url": "/HP Pro Mini 400 G9 mini desktop.jpg"},
     {"cespite": "DIR0092", "seriale": "RBMRCG006527BU8", "modello": "ASUS Mini PC PN64-E1", "ubicazione": "Chieti", "ultima_rilevazione": "01/10/2026", "utente": "codexuser", "password": "Leonardo.1", "os": "Win 11", "specifiche": "Mini PC Showroom Chieti", "destinazione": "Chieti", "rda": "RDA: Inventario | OdA: 8000278091", "foto_url": "/ASUS MINI PC PN64-bb7004MDE.jpg"},
 
-    # --- FIRENZE (Master DB Demo e Showroom Firenze 24-26) ---[cite: 3]
+    # --- FIRENZE ---
     {"cespite": "CONSUMO-419", "seriale": "20NFJRAN62A7D68C", "modello": "Grandstream GXV-3470", "ubicazione": "Firenze", "ultima_rilevazione": "01/10/2026", "utente": "Showroom", "password": "/", "os": "Android", "specifiche": "IP Video Phone", "destinazione": "TB EXPO Firenze", "rda": "RDA: 3100131774 | OdA: 8000278091", "foto_url": "/Grandstream GXV-3470.jpg"},
     {"cespite": "CONSUMO-420", "seriale": "20NFJRAN62A7D4EC", "modello": "Grandstream GXV-3480", "ubicazione": "Firenze", "ultima_rilevazione": "01/10/2026", "utente": "Showroom", "password": "/", "os": "Android", "specifiche": "IP Video Phone", "destinazione": "TB EXPO Firenze", "rda": "RDA: 3100131774 | OdA: 8000278091", "foto_url": "/Grandstream GXV-3480.jpg"},
     {"cespite": "CONSUMO-438", "seriale": "N/A-438", "modello": "VERBATIM SHARE MY SCREEN USB-C", "ubicazione": "Firenze", "ultima_rilevazione": "01/10/2026", "utente": "TB EXPO", "password": "/", "os": "/", "specifiche": "Materiale consumo", "destinazione": "TB EXPO Firenze", "rda": "RDA: 3100139811 | OdA: 8000297495", "foto_url": "/Cavo adattatore da Display Port a HDMI 4.webp"},
@@ -255,6 +256,9 @@ class AssegnaLicenzaModel(BaseModel):
     licenza_id: int
     seriale_esistente: str
 
+class ExportIdsModel(BaseModel):
+    ids: List[int]
+
 @app.get("/")
 def home():
     return FileResponse("index.html")
@@ -287,6 +291,39 @@ def cerca(testo: str = ""):
     conn.close()
     return risultati
 
+@app.post("/esporta_excel")
+def esporta_excel(data: ExportIdsModel):
+    conn = get_db()
+    c = conn.cursor()
+    if not data.ids:
+        rows = c.execute("SELECT * FROM inventario ORDER BY id ASC").fetchall()
+    else:
+        placeholders = ','.join(['?'] * len(data.ids))
+        rows = c.execute(f"SELECT * FROM inventario WHERE id IN ({placeholders}) ORDER BY id ASC", data.ids).fetchall()
+    conn.close()
+
+    lista_dati = []
+    for r in rows:
+        lista_dati.append({
+            "ID": r["id"],
+            "Cespite / CAPEX": r["cespite"],
+            "Seriale (S/N)": r["seriale"],
+            "Modello / Descrizione": r["modello"],
+            "Ubicazione": r["ubicazione"],
+            "Ultima Rilevazione": r["ultima_rilevazione"],
+            "Utente": r["utente"],
+            "Password Locale": r["password"],
+            "Sistema Operativo": r["os"],
+            "RDA & OdA": r["rda"],
+            "Specifiche Hardware": r["specifiche"],
+            "Destinazione d'Uso": r["destinazione"]
+        })
+
+    df = pd.DataFrame(lista_dati)
+    file_path = "inventario_selezionato.xlsx"
+    df.to_excel(file_path, index=False)
+    return FileResponse(file_path, filename="inventario_dispositivi.xlsx", media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
 @app.get("/piattaforme_globali")
 def piattaforme_globali():
     conn = get_db()
@@ -309,10 +346,6 @@ def assegna_licenza_esistente(data: AssegnaLicenzaModel, auth_user: Optional[str
     conn.commit()
     conn.close()
     return {"status": "ok"}
-
-@app.get("/prossimo_cespite")
-def prossimo_cespite():
-    return {"prossimo_cespite": "CAPEX-NUOVO"}
 
 @app.post("/salva")
 def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
