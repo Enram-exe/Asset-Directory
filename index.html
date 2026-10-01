@@ -607,15 +607,18 @@
 
       cont.innerHTML = elementiDaMostrare.map(item => {
         const numLicenze = (item.licenze || []).length;
-        // Normalizzazione pulita del percorso immagine che punta direttamente alla cartella /immagini/
+        
+        // CORREZIONE FORZATA: normalizzazione sicura del percorso con prefisso /immagini/
         let imgTag = `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`;
         if (item.foto_url && item.foto_url.trim() !== "") {
-          let cleanUrl = item.foto_url.trim();
-          if (!cleanUrl.startsWith('/immagini')) {
-            cleanUrl = '/immagini' + (cleanUrl.startsWith('/') ? cleanUrl : '/' + cleanUrl);
+          let urlPuro = item.foto_url.trim().replace(/^\/+/, '');
+          if (urlPuro.startsWith('immagini/')) {
+            urlPuro = urlPuro.replace('immagini/', '');
           }
+          const finalSrc = `/immagini/${urlPuro}`;
+          
           imgTag = `
-            <img src="${cleanUrl}" class="h-32 w-full object-contain rounded-lg" onerror="if(this.src.endsWith('.jpg')) { this.src = this.src.replace('.jpg', '.webp'); } else if(this.src.endsWith('.webp')) { this.src = this.src.replace('.webp', '.png'); } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }">
+            <img src="${finalSrc}" class="h-32 w-full object-contain rounded-lg" onerror="if(this.src.endsWith('.jpg')) { this.src = this.src.replace('.jpg', '.webp'); } else if(this.src.endsWith('.webp')) { this.src = this.src.replace('.webp', '.png'); } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }">
             <div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>
           `;
         }
