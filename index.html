@@ -3,22 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <title>Asset & Hardware Directory</title>
-
-  <link rel="icon" type="image/svg+xml" href="https://cdn.brandfetch.io/idu8HmS-O2/theme/dark/symbol.svg?c=1dxbfHSJFAPEGdCLU4o5B">
-  <link rel="alternate icon" href="https://cdn.brandfetch.io/idu8HmS-O2/theme/dark/symbol.svg?c=1dxbfHSJFAPEGdCLU4o5B">
-
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .cursor-grab { cursor: grab; }
-    .cursor-grabbing { cursor: grabbing; }
-  </style>
+  <style>.cursor-grab { cursor: grab; } .cursor-grabbing { cursor: grabbing; }</style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <div id="toastSuccess" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999;" class="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-emerald-400">
-    <svg class="w-6 h-6 flex-shrink-0 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-    </svg>
     <div>
       <div id="toastTitle" class="font-bold text-sm">Operazione completata</div>
       <div id="toastMessage" class="text-xs text-emerald-100">Modifiche salvate con successo!</div>
@@ -27,54 +17,37 @@
 
   <nav class="bg-slate-900 text-white p-4 shadow">
     <div class="max-w-5xl mx-auto flex justify-between items-center">
-      <div class="font-bold text-lg tracking-wide flex items-center gap-3">
-        <img src="https://cdn.brandfetch.io/idu8HmS-O2/theme/dark/symbol.svg?c=1dxbfHSJFAPEGdCLU4o5B" alt="Logo" class="w-7 h-7 object-contain">
-        <span>Hardware & Software Directory</span>
-      </div>
-      <div id="authStatus">
-        <button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-xs px-3 py-1.5 rounded font-semibold transition">
-          🔒 Login Gestione (Admin)
-        </button>
-      </div>
+      <div class="font-bold text-lg tracking-wide">Hardware & Software Directory</div>
+      <div id="authStatus"><button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-xs px-3 py-1.5 rounded font-semibold transition">🔒 Login Admin</button></div>
     </div>
   </nav>
 
   <div class="max-w-5xl mx-auto p-6">
-    <!-- BARRA DI SELEZIONE E EXPORT IN PRIMO PIANO -->
-    <div class="mb-6 bg-blue-900 text-white rounded-xl p-4 shadow-lg flex flex-wrap justify-between items-center gap-3 border border-blue-700">
-      <div class="flex items-center gap-4">
-        <label class="flex items-center gap-2.5 text-sm font-bold text-white cursor-pointer select-none bg-blue-800 hover:bg-blue-700 px-3 py-2 rounded-lg border border-blue-600 transition">
-          <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelezionaTutti(this)" class="w-5 h-5 rounded text-emerald-500 focus:ring-emerald-400 cursor-pointer">
-          <span class="uppercase tracking-wide text-xs">☑️ SELEZIONA TUTTI (O FILTRATI)</span>
+    <!-- BARRA PULITA CON ESPORTAZIONE A COMPARSA -->
+    <div class="mb-6 bg-white rounded-xl p-4 shadow-sm border flex justify-between items-center gap-3">
+      <div id="pannelloSelezione" class="hidden flex items-center gap-4 bg-blue-900 text-white px-4 py-2 rounded-lg shadow">
+        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+          <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelezionaTutti(this)" class="w-4 h-4 rounded text-emerald-500 cursor-pointer">
+          <span class="uppercase">SELEZIONA TUTTI</span>
         </label>
-        <span id="counterSelezionati" class="text-xs bg-emerald-600 text-white px-3 py-1.5 rounded-full font-bold shadow">0 selezionati</span>
+        <span id="counterSelezionati" class="text-xs bg-emerald-600 px-2.5 py-1 rounded-full font-bold">0 selezionati</span>
+        <button onclick="esportaExcelSelezionati()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-1.5 rounded-lg font-bold">⬇️ Conferma e Scarica</button>
       </div>
       <div>
-        <button onclick="esportaExcelSelezionati()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md flex items-center gap-2 transition uppercase tracking-wider">
-          <span>📊 Esporta Excel / CSV Selezionati</span>
-        </button>
+        <button id="btnAttivaSelezione" onclick="attivaModalitaSelezione()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md transition uppercase tracking-wider">📊 Esporta Excel / CSV</button>
       </div>
     </div>
 
-    <!-- BARRA DI RICERCA -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+    <!-- RICERCA E FILTRO ORDINA PER -->
+    <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
       <h1 class="text-xl font-bold mb-3 text-slate-900">Ricerca Asset Hardware & Licenze</h1>
       <div class="flex flex-col md:flex-row gap-3">
         <div class="flex-grow flex gap-2">
-          <input 
-            id="searchQuery" 
-            type="text" 
-            placeholder="Cerca per Cespite, Seriale, Modello, Software, Sede o Assegnatario..." 
-            class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            onkeydown="if(event.key === 'Enter') eseguiRicerca()"
-          >
-          <button onclick="eseguiRicerca()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow">
-            Cerca
-          </button>
+          <input id="searchQuery" type="text" placeholder="Cerca per Cespite, Seriale, Modello, Software, Sede o Assegnatario..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onkeydown="if(event.key==='Enter')eseguiRicerca()">
+          <button onclick="eseguiRicerca()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold shadow">Cerca</button>
         </div>
-
         <div class="flex items-center gap-2">
-          <label for="sortFilter" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Ordina per:</label>
+          <label class="text-xs font-semibold text-slate-500 whitespace-nowrap">Ordina per:</label>
           <select id="sortFilter" onchange="applicaOrdinamento()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="modello_asc">Modello (A → Z)</option>
             <option value="modello_desc">Modello (Z → A)</option>
@@ -95,119 +68,68 @@
             <p class="text-xs text-indigo-200">Piattaforme, gateway e bundle software slegati da singoli apparati fisici.</p>
           </div>
         </div>
-        <button onclick="togglePiattaformeGlobali()" id="btnTogglePiattaforme" class="bg-indigo-600 hover:bg-indigo-700 text-xs px-4 py-2 rounded-lg font-semibold shadow transition">
-          📁 Visualizza Licenze non assegnate
-        </button>
+        <button onclick="togglePiattaformeGlobali()" id="btnTogglePiattaforme" class="bg-indigo-600 hover:bg-indigo-700 text-xs px-4 py-2 rounded-lg font-semibold shadow transition">📁 Visualizza Licenze non assegnate</button>
       </div>
       <div id="containerPiattaformeGlobali" class="hidden mt-4 pt-4 border-t border-indigo-800 space-y-3"></div>
     </div>
 
-    <div id="adminActions" class="hidden mb-6 flex justify-between items-center">
-      <span class="text-xs font-semibold text-slate-500">Pannello di controllo amministratore attivo</span>
-      <div class="flex gap-2">
-        <button onclick="apriFormNuovaLicenza()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-semibold shadow text-sm flex items-center gap-1.5">
-          📜 Aggiungi Licenza Prodotto
-        </button>
-        <button onclick="apriFormNuovo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold shadow text-sm flex items-center gap-1.5">
-          ➕ Aggiungi Nuovo Asset
-        </button>
-      </div>
+    <div id="adminActions" class="hidden mb-6 flex gap-2">
+      <button onclick="apriFormNuovaLicenza()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">📜 Aggiungi Licenza</button>
+      <button onclick="apriFormNuovo()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">➕ Aggiungi Asset</button>
     </div>
 
     <div id="risultati" class="space-y-4"></div>
 
-    <div id="paginationBar" class="mt-8 flex flex-col lg:flex-row justify-between items-center gap-4 bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-sm hidden">
+    <!-- PAGINAZIONE ORDINATA -->
+    <div id="paginationBar" class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-sm hidden">
       <div id="paginationInfo" class="text-xs font-medium text-slate-500 whitespace-nowrap"></div>
-      <div id="pageControls" class="flex flex-wrap justify-center items-center gap-1.5"></div>
-      <button id="btnToggleAll" onclick="toggleMostraTutto()" class="text-xs bg-slate-900 hover:bg-black text-white px-4 py-2 rounded-lg font-semibold shadow-sm transition whitespace-nowrap">
-        👁 Mostra tutto
-      </button>
+      <div id="pageControls" class="flex flex-wrap items-center justify-center gap-1"></div>
+      <button id="btnToggleAll" onclick="toggleMostraTutto()" class="text-xs bg-slate-900 hover:bg-black text-white px-4 py-2 rounded-lg font-semibold shadow transition whitespace-nowrap">👁 Mostra tutto</button>
     </div>
   </div>
 
-  <!-- MODALS -->
+  <!-- MODAL LOGIN -->
   <div id="loginModal" class="fixed inset-0 bg-black/40 flex items-center justify-center hidden z-50">
     <div class="bg-white rounded-xl p-6 w-96 shadow-2xl border">
-      <h3 class="text-lg font-bold mb-4 text-slate-900">Accesso Gestione Cespiti & Licenze</h3>
+      <h3 class="text-lg font-bold mb-4 text-slate-900">Accesso Admin</h3>
       <div class="space-y-3">
-        <div>
-          <label class="text-xs text-slate-600 font-semibold">Utente</label>
-          <input id="loginUser" type="text" class="w-full border rounded px-3 py-1.5 text-sm">
-        </div>
-        <div>
-          <label class="text-xs text-slate-600 font-semibold">Password</label>
-          <input id="loginPass" type="password" class="w-full border rounded px-3 py-1.5 text-sm">
-        </div>
-        <p id="loginError" class="text-xs text-red-500 hidden">Credenziali non corrette</p>
+        <input id="loginUser" type="text" placeholder="Utente" class="w-full border rounded px-3 py-1.5 text-sm">
+        <input id="loginPass" type="password" placeholder="Password" class="w-full border rounded px-3 py-1.5 text-sm">
+        <p id="loginError" class="text-xs text-red-500 hidden">Credenziali errate</p>
       </div>
       <div class="flex justify-end gap-2 mt-5">
-        <button onclick="closeLoginModal()" class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded">Annulla</button>
+        <button onclick="closeLoginModal()" class="px-3 py-1.5 text-sm text-slate-600">Annulla</button>
         <button onclick="eseguiLogin()" class="bg-blue-600 text-white px-4 py-1.5 text-sm rounded font-semibold">Accedi</button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL ASSET -->
   <div id="assetModal" class="fixed inset-0 pointer-events-none hidden z-50">
-    <div id="assetModalBox" class="pointer-events-auto absolute bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden" style="top: 50px; left: calc(50% - 288px);">
-      <div id="modalHeader" class="bg-slate-100 hover:bg-slate-200 px-6 py-3.5 border-b flex justify-between items-center cursor-grab select-none">
-        <div class="flex items-center gap-2">
-          <span class="text-slate-400">⠿</span>
-          <h3 id="modalTitle" class="font-bold text-slate-900 text-sm">Gestione Asset</h3>
-        </div>
-        <button onclick="closeAssetModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+    <div id="assetModalBox" class="pointer-events-auto absolute bg-white rounded-2xl shadow-2xl border w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden" style="top: 50px; left: calc(50% - 288px);">
+      <div id="modalHeader" class="bg-slate-100 px-6 py-3.5 border-b flex justify-between items-center cursor-grab">
+        <h3 id="modalTitle" class="font-bold text-slate-900 text-sm">Gestione Asset</h3>
+        <button onclick="closeAssetModal()" class="text-xl font-bold">&times;</button>
       </div>
-      <div class="p-6 overflow-y-auto space-y-4">
+      <div class="p-6 overflow-y-auto space-y-4 text-sm">
         <input type="hidden" id="formId">
-        <div class="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Cespite / CAPEX *</label>
-            <input id="formCespite" type="text" class="w-full border rounded px-2.5 py-1.5 font-mono text-slate-900 font-medium">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Seriale / S/N (o N/A) *</label>
-            <input id="formSeriale" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div class="col-span-2">
-            <label class="text-xs font-semibold text-slate-600">Modello / Descrizione *</label>
-            <input id="formModello" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Ubicazione</label>
-            <input id="formUbicazione" type="text" class="w-full border rounded px-2.5 py-1.5" placeholder="Laurentina / Firenze / Chieti / Siracusa / Genova">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Ultima Rilevazione</label>
-            <input id="formRilevazione" type="text" class="w-full border rounded px-2.5 py-1.5 text-xs bg-slate-50 text-slate-600" readonly>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Utente / Destinatario</label>
-            <input id="formUtente" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Password Locale</label>
-            <input id="formPassword" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Sistema Operativo</label>
-            <input id="formOS" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">RDA & OdA (Riferimenti)</label>
-            <input id="formRDA" type="text" class="w-full border rounded px-2.5 py-1.5" placeholder="Es. RDA: ... | OdA: ...">
-          </div>
-          <div class="col-span-2">
-            <label class="text-xs font-semibold text-slate-600">Specifiche Hardware</label>
-            <input id="formSpecifiche" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div class="col-span-2">
-            <label class="text-xs font-semibold text-slate-600">Destinazione d'Uso</label>
-            <input id="formDestinazione" type="text" class="w-full border rounded px-2.5 py-1.5">
-          </div>
-          <div class="col-span-2 border-t pt-3 mt-1">
-            <label class="text-xs font-semibold text-slate-700 block mb-1">🖼️ Carica Foto dal Computer</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold">Cespite *</label><input id="formCespite" type="text" class="w-full border rounded px-2.5 py-1.5 font-mono"></div>
+          <div><label class="text-xs font-semibold">Seriale *</label><input id="formSeriale" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold">Modello *</label><input id="formModello" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Ubicazione</label><input id="formUbicazione" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Ultima Rilevazione</label><input id="formRilevazione" type="text" class="w-full border rounded px-2.5 py-1.5 text-xs bg-slate-50" readonly></div>
+          <div><label class="text-xs font-semibold">Utente</label><input id="formUtente" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Password</label><input id="formPassword" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">OS</label><input id="formOS" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div><label class="text-xs font-semibold">RDA & OdA</label><input id="formRDA" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold">Specifiche</label><input id="formSpecifiche" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold">Destinazione</label><input id="formDestinazione" type="text" class="w-full border rounded px-2.5 py-1.5"></div>
+          <div class="col-span-2 border-t pt-3">
+            <label class="text-xs font-semibold block mb-1">🖼️ Carica Foto</label>
             <div class="flex gap-2 items-center">
-              <input id="fileFotoInput" type="file" accept="image/*" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-              <button type="button" onclick="caricaFotoLocale()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded font-semibold">Carica</button>
+              <input id="fileFotoInput" type="file" accept="image/*" class="text-xs">
+              <button type="button" onclick="caricaFotoLocale()" class="bg-slate-700 text-white text-xs px-3 py-1.5 rounded">Carica</button>
             </div>
             <input id="formFoto" type="hidden">
             <p id="fotoStatus" class="text-xs text-slate-500 mt-1 italic"></p>
@@ -215,150 +137,95 @@
         </div>
       </div>
       <div class="bg-slate-50 px-6 py-3 border-t flex justify-between items-center">
-        <button id="btnEliminaModal" type="button" onclick="eliminaAssetDaForm()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold border border-rose-200">
-          🗑 Elimina Asset
-        </button>
+        <button id="btnEliminaModal" type="button" onclick="eliminaAssetDaForm()" class="hidden bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold border border-rose-200">🗑 Elimina Asset</button>
         <div class="flex gap-2">
-          <button onclick="closeAssetModal()" class="px-3.5 py-1.5 text-sm text-slate-600 hover:bg-slate-200 rounded font-medium">Annulla</button>
-          <button onclick="salvaDatiAsset()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-1.5 text-sm rounded font-semibold shadow">Salva Asset</button>
+          <button onclick="closeAssetModal()" class="px-3 py-1.5 text-sm text-slate-600">Annulla</button>
+          <button onclick="salvaDatiAsset()" class="bg-blue-600 text-white px-5 py-1.5 text-sm rounded font-semibold">Salva</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL GESTIONE LICENZE -->
+  <!-- MODAL LICENZA -->
   <div id="licenzaModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
     <div class="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl border max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h3 id="licModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
-          <span>📜</span> Gestione Licenza Software Prodotto
-        </h3>
-        <button onclick="closeLicenzaModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        <h3 id="licModalTitle" class="text-base font-bold text-slate-900">Gestione Licenza</h3>
+        <button onclick="closeLicenzaModal()" class="text-xl font-bold">&times;</button>
       </div>
-
       <input type="hidden" id="licId">
       <div class="space-y-3 text-sm">
-        <div>
-          <label class="text-xs font-semibold text-slate-700">Seriale Macchina (o GLOBALE) *</label>
-          <input id="licSeriale" type="text" class="w-full border rounded px-3 py-1.5 font-mono" placeholder="Es. BK33BXX24203M4 o GLOBALE">
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-700">Nome Software / Suite Applicativa *</label>
-          <input id="licNome" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Microsoft Office">
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-700">Tipologia Software</label>
-          <input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Produttività">
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-700">Tipo Licenza / Codice</label>
-          <input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Es. Licenza Account">
-        </div>
+        <div><label class="text-xs font-semibold">Seriale Macchina (o GLOBALE)</label><input id="licSeriale" type="text" class="w-full border rounded px-3 py-1.5 font-mono"></div>
+        <div><label class="text-xs font-semibold">Nome Software</label><input id="licNome" type="text" class="w-full border rounded px-3 py-1.5"></div>
+        <div><label class="text-xs font-semibold">Tipologia</label><input id="licTipologia" type="text" class="w-full border rounded px-3 py-1.5"></div>
+        <div><label class="text-xs font-semibold">Tipo Licenza</label><input id="licTipo" type="text" class="w-full border rounded px-3 py-1.5"></div>
         <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-700">Account / Username</label>
-            <input id="licAccount" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Email / Utente">
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-700">Password / Credenziali</label>
-            <input id="licPassword" type="text" class="w-full border rounded px-3 py-1.5" placeholder="Password">
-          </div>
+          <div><label class="text-xs font-semibold">Account</label><input id="licAccount" type="text" class="w-full border rounded px-3 py-1.5"></div>
+          <div><label class="text-xs font-semibold">Password</label><input id="licPassword" type="text" class="w-full border rounded px-3 py-1.5"></div>
         </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-700">Note Operative / Contesto d'Uso</label>
-          <textarea id="licNote" class="w-full border rounded px-3 py-1.5 text-xs h-16" placeholder="Dettagli d'uso"></textarea>
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-700">Fonte Documentale / OdA</label>
-          <input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs" placeholder="Es. OdA 8000308445">
-        </div>
+        <div><label class="text-xs font-semibold">Note</label><textarea id="licNote" class="w-full border rounded px-3 py-1.5 text-xs h-16"></textarea></div>
+        <div><label class="text-xs font-semibold">Fonte</label><input id="licFonte" type="text" class="w-full border rounded px-3 py-1.5 text-xs"></div>
       </div>
-
-      <div class="flex justify-end gap-2 mt-5 border-t pt-3">
-        <button onclick="closeLicenzaModal()" class="px-3.5 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded">Annulla</button>
-        <button onclick="salvaNuovaLicenza()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-1.5 text-sm rounded font-semibold shadow">
-          Salva Licenza
-        </button>
+      <div class="flex justify-between items-center mt-5 border-t pt-3">
+        <button id="btnEliminaLic" onclick="eliminaLicenzaDaForm()" class="hidden bg-rose-50 text-rose-700 text-xs px-3 py-1.5 rounded font-semibold border border-rose-200">🗑 Elimina Licenza</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeLicenzaModal()" class="px-3.5 py-1.5 text-sm">Annulla</button>
+          <button onclick="salvaNuovaLicenza()" class="bg-indigo-600 text-white px-5 py-1.5 text-sm rounded font-semibold">Salva Licenza</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    let loggedUser = null;
-    let loggedPass = null;
-    let currentResults = [];
-    let currentPage = 1;
-    const pageSize = 5;
-    let mostraTuttoAttivo = false;
-    let idSelezionati = new Set();
-
-    const modalBox = document.getElementById("assetModalBox");
-    const modalHeader = document.getElementById("modalHeader");
-    let isDragging = false, startX, startY, initialLeft, initialTop;
-
-    modalHeader.addEventListener("mousedown", (e) => {
-      isDragging = true;
-      modalHeader.classList.replace("cursor-grab", "cursor-grabbing");
-      startX = e.clientX;
-      startY = e.clientY;
-      const rect = modalBox.getBoundingClientRect();
-      initialLeft = rect.left;
-      initialTop = rect.top;
-      modalBox.style.left = initialLeft + "px";
-      modalBox.style.top = initialTop + "px";
-    });
-
-    document.addEventListener("mousemove", (e) => {
-      if (!isDragging) return;
-      modalBox.style.left = (initialLeft + (e.clientX - startX)) + "px";
-      modalBox.style.top = (initialTop + (e.clientY - startY)) + "px";
-    });
-
-    document.addEventListener("mouseup", () => {
-      if (isDragging) {
-        isDragging = false;
-        modalHeader.classList.replace("cursor-grabbing", "cursor-grab");
-      }
-    });
+    let loggedUser = null, loggedPass = null, currentResults = [], idSelezionati = new Set(), modalitaSelezioneAttiva = false;
+    let currentPage = 1, pageSize = 5, mostraTuttoAttivo = false;
 
     function openLoginModal() { document.getElementById("loginModal").classList.remove("hidden"); }
     function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); }
     function closeAssetModal() { document.getElementById("assetModal").classList.add("hidden"); }
+    function closeLicenzaModal() { document.getElementById("licenzaModal").classList.add("hidden"); }
 
-    function openLicenzaModalPerSeriale(seriale) {
-      document.getElementById("licModalTitle").innerHTML = "<span>📜</span> Aggiungi Licenza Software Prodotto";
-      document.getElementById("licId").value = "";
-      document.getElementById("licSeriale").value = seriale || "";
-      document.getElementById("licNome").value = "";
-      document.getElementById("licTipologia").value = "";
-      document.getElementById("licTipo").value = "";
-      document.getElementById("licAccount").value = "";
-      document.getElementById("licPassword").value = "";
-      document.getElementById("licNote").value = "";
-      document.getElementById("licFonte").value = "";
-      document.getElementById("licenzaModal").classList.remove("hidden");
+    function attivaModalitaSelezione() {
+      modalitaSelezioneAttiva = !modalitaSelezioneAttiva;
+      const pannello = document.getElementById("pannelloSelezione");
+      const btn = document.getElementById("btnAttivaSelezione");
+      if (modalitaSelezioneAttiva) {
+        pannello.classList.remove("hidden");
+        btn.innerText = "❌ Annulla Esportazione";
+        btn.className = "bg-rose-600 hover:bg-rose-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md uppercase tracking-wider";
+      } else {
+        pannello.classList.add("hidden");
+        btn.innerText = "📊 Esporta Excel / CSV";
+        btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-5 py-2.5 rounded-lg font-bold shadow-md uppercase tracking-wider";
+        idSelezionati.clear();
+      }
+      renderizzaVista();
     }
 
-    function apriFormModificaLicenza(lic) {
-      document.getElementById("licModalTitle").innerHTML = "<span>✏</span> Modifica Licenza Prodotto #" + lic.id;
-      document.getElementById("licId").value = lic.id;
-      document.getElementById("licSeriale").value = lic.seriale_macchina || "";
-      document.getElementById("licNome").value = lic.nome_software || "";
-      document.getElementById("licTipologia").value = lic.tipologia || "";
-      document.getElementById("licTipo").value = lic.tipo_licenza || "";
-      document.getElementById("licAccount").value = lic.account || "";
-      document.getElementById("licPassword").value = lic.password || "";
-      document.getElementById("licNote").value = lic.note || "";
-      document.getElementById("licFonte").value = lic.fonte || "";
-      document.getElementById("licenzaModal").classList.remove("hidden");
+    function toggleSelezionaTutti(master) {
+      document.querySelectorAll(".item-checkbox").forEach(cb => {
+        cb.checked = master.checked;
+        const id = parseInt(cb.dataset.id);
+        if (master.checked) idSelezionati.add(id); else idSelezionati.delete(id);
+      });
+      document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
     }
 
-    function apriFormNuovaLicenza() {
-      openLicenzaModalPerSeriale("GLOBALE");
+    function gestisciSingolaSelezione(cb) {
+      const id = parseInt(cb.dataset.id);
+      if (cb.checked) idSelezionati.add(id); else { idSelezionati.delete(id); document.getElementById("selectAllCheckbox").checked = false; }
+      document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
     }
 
-    function closeLicenzaModal() {
-      document.getElementById("licenzaModal").classList.add("hidden");
+    async function esportaExcelSelezionati() {
+      if (idSelezionati.size === 0) { alert("Seleziona almeno un dispositivo!"); return; }
+      const res = await fetch("/esporta_excel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: Array.from(idSelezionati) }) });
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "inventario_selezionato.csv"; document.body.appendChild(a); a.click(); a.remove();
+        attivaModalitaSelezione();
+      }
     }
 
     async function togglePiattaformeGlobali() {
@@ -369,239 +236,92 @@
           const res = await fetch("/piattaforme_globali");
           const items = await res.json();
           if (items.length === 0) {
-            container.innerHTML = "<p class='text-xs text-indigo-200'>Nessuna licenza non assegnata registrata.</p>";
+            container.innerHTML = "<p class='text-xs text-indigo-200'>Nessuna licenza non assegnata.</p>";
           } else {
             container.innerHTML = items.map(lic => `
-              <div class="bg-indigo-950/80 rounded-lg p-3.5 border border-indigo-700/50 shadow-xs text-xs text-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2">
-                    <span class="bg-indigo-600 text-white px-2 py-0.5 rounded font-bold text-[10px] uppercase">${lic.tipologia || 'Software'}</span>
-                    <h4 class="font-bold text-sm text-white">${lic.nome_software}</h4>
-                  </div>
-                  <p class="text-indigo-200"><strong>Tipo Licenza:</strong> ${lic.tipo_licenza || '-'}</p>
-                  <p class="text-indigo-200"><strong>Account:</strong> ${lic.account || '-'} | <strong class="font-mono text-amber-300">Pwd:</strong> ${lic.password || '-'}</p>
-                  ${lic.note ? `<p class="text-indigo-300 text-[11px] italic">Note: ${lic.note}</p>` : ''}
+              <div class="bg-indigo-950/80 rounded-lg p-3.5 border border-indigo-700/50 text-xs text-slate-100 flex justify-between items-center">
+                <div>
+                  <h4 class="font-bold text-sm text-white">${lic.nome_software}</h4>
+                  <p class="text-indigo-200">Tipo: ${lic.tipo_licenza || '-'} | Account: ${lic.account || '-'} | Pwd: ${lic.password || '-'}</p>
                 </div>
-                ${loggedUser ? `
-                  <div class="flex flex-wrap items-center gap-1.5 self-end md:self-center">
-                    <button onclick='assegnaANuovoDispositivo(${JSON.stringify(lic)})' class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">➕ Assegna a nuovo</button>
-                    <button onclick='assegnaAEsistente(${lic.id})' class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">🔗 Assegna a esistente</button>
-                    <button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">✏️ Modifica</button>
-                    <button onclick="eliminaLicenzaSingola(${lic.id}, true)" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2 py-1 rounded shadow text-[11px]">🗑 Elimina</button>
-                  </div>
-                ` : ''}
+                ${loggedUser ? `<button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded font-semibold">✏️ Modifica</button>` : ''}
               </div>
             `).join("");
           }
-        } catch(e) {
-          container.innerHTML = "<p class='text-xs text-red-300'>Errore caricamento licenze non assegnate.</p>";
-        }
+        } catch(e) { container.innerHTML = "<p class='text-xs text-red-300'>Errore caricamento.</p>"; }
         container.classList.remove("hidden");
-        btn.innerText = "📂 Nascondi Licenze non assegnate";
+        btn.innerText = "📁 Nascondi Licenze";
       } else {
         container.classList.add("hidden");
         btn.innerText = "📁 Visualizza Licenze non assegnate";
       }
     }
 
-    async function assegnaAEsistente(licenzaId) {
-      const seriale = prompt("Inserisci il Seriale (S/N) del dispositivo esistente a cui collegare la licenza:");
-      if (!seriale || !seriale.trim()) return;
-
-      try {
-        const res = await fetch("/assegna_licenza_esistente", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "auth-user": loggedUser,
-            "auth-pass": loggedPass
-          },
-          body: JSON.stringify({ licenza_id: licenzaId, seriale_esistente: seriale.trim() })
-        });
-
-        if (res.ok) {
-          mostraNotificaSuccesso("Licenza Assegnata", "La licenza è stata collegata al dispositivo esistente!");
-          eseguiRicerca();
-          const container = document.getElementById("containerPiattaformeGlobali");
-          container.classList.add("hidden");
-          togglePiattaformeGlobali();
-        } else {
-          const err = await res.json();
-          alert("Errore: " + (err.detail || "Dispositivo non trovato"));
-        }
-      } catch (e) {
-        alert("Errore di connessione");
-      }
+    function apriFormNuovaLicenza() {
+      document.getElementById("licModalTitle").innerText = "➕ Aggiungi Licenza";
+      document.getElementById("licId").value = "";
+      document.getElementById("licSeriale").value = "GLOBALE";
+      document.getElementById("licNome").value = "";
+      document.getElementById("licTipologia").value = "";
+      document.getElementById("licTipo").value = "";
+      document.getElementById("licAccount").value = "";
+      document.getElementById("licPassword").value = "";
+      document.getElementById("licNote").value = "";
+      document.getElementById("licFonte").value = "";
+      document.getElementById("btnEliminaLic").classList.add("hidden");
+      document.getElementById("licenzaModal").classList.remove("hidden");
     }
 
-    async function assegnaANuovoDispositivo(lic) {
-      await apriFormNuovo();
-      document.getElementById("formModello").value = lic.nome_software + " (Postazione)";
-      document.getElementById("formSpecifiche").value = lic.note || lic.tipo_licenza || "";
-      document.getElementById("formUtente").value = lic.account || "";
-      document.getElementById("formPassword").value = lic.password || "";
-      document.getElementById("modalTitle").innerText = "➕ Nuovo Asset da Licenza: " + lic.nome_software;
+    function apriFormModificaLicenza(lic) {
+      document.getElementById("licModalTitle").innerText = "✏ Modifica Licenza #" + lic.id;
+      document.getElementById("licId").value = lic.id;
+      document.getElementById("licSeriale").value = lic.seriale_macchina || "";
+      document.getElementById("licNome").value = lic.nome_software || "";
+      document.getElementById("licTipologia").value = lic.tipologia || "";
+      document.getElementById("licTipo").value = lic.tipo_licenza || "";
+      document.getElementById("licAccount").value = lic.account || "";
+      document.getElementById("licPassword").value = lic.password || "";
+      document.getElementById("licNote").value = lic.note || "";
+      document.getElementById("licFonte").value = lic.fonte || "";
+      document.getElementById("btnEliminaLic").classList.remove("hidden");
+      document.getElementById("licenzaModal").classList.remove("hidden");
     }
 
-    function toggleTendinaLicenze(id) {
-      const tendina = document.getElementById(`tendina-licenze-${id}`);
-      const icona = document.getElementById(`icona-tendina-${id}`);
-      if (tendina.classList.contains("hidden")) {
-        tendina.classList.remove("hidden");
-        icona.innerText = "▲";
-      } else {
-        tendina.classList.add("hidden");
-        icona.innerText = "▼";
-      }
-    }
-
-    function toggleSelezionaTutti(masterCheckbox) {
-      const checkboxes = document.querySelectorAll(".item-checkbox");
-      checkboxes.forEach(cb => {
-        cb.checked = masterCheckbox.checked;
-        const id = parseInt(cb.dataset.id);
-        if (masterCheckbox.checked) {
-          idSelezionati.add(id);
-        } else {
-          idSelezionati.delete(id);
-        }
+    async function salvaNuovaLicenza() {
+      const payload = {
+        id: document.getElementById("licId").value ? parseInt(document.getElementById("licId").value) : null,
+        seriale_macchina: document.getElementById("licSeriale").value,
+        nome_software: document.getElementById("licNome").value,
+        tipologia: document.getElementById("licTipologia").value,
+        tipo_licenza: document.getElementById("licTipo").value,
+        account: document.getElementById("licAccount").value,
+        password: document.getElementById("licPassword").value,
+        note: document.getElementById("licNote").value,
+        fonte: document.getElementById("licFonte").value
+      };
+      const res = await fetch("/salva_licenza", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "auth-user": loggedUser, "auth-pass": loggedPass },
+        body: JSON.stringify(payload)
       });
-      aggiornaContatoreSelezionati();
+      if (res.ok) {
+        closeLicenzaModal();
+        eseguiRicerca();
+        const container = document.getElementById("containerPiattaformeGlobali");
+        if (!container.classList.contains("hidden")) { container.classList.add("hidden"); togglePiattaformeGlobali(); }
+      } else { alert("Errore salvataggio licenza"); }
     }
 
-    function gestisciSingolaSelezione(cb) {
-      const id = parseInt(cb.dataset.id);
-      if (cb.checked) {
-        idSelezionati.add(id);
-      } else {
-        idSelezionati.delete(id);
-        document.getElementById("selectAllCheckbox").checked = false;
+    async function eliminaLicenzaDaForm() {
+      const id = document.getElementById("licId").value;
+      if (!confirm("Eliminare questa licenza?")) return;
+      const res = await fetch(`/elimina_licenza/${id}`, { method: "DELETE", headers: { "auth-user": loggedUser, "auth-pass": loggedPass } });
+      if (res.ok) {
+        closeLicenzaModal();
+        eseguiRicerca();
+        const container = document.getElementById("containerPiattaformeGlobali");
+        if (!container.classList.contains("hidden")) { container.classList.add("hidden"); togglePiattaformeGlobali(); }
       }
-      aggiornaContatoreSelezionati();
-    }
-
-    function aggiornaContatoreSelezionati() {
-      document.getElementById("counterSelezionati").innerText = `${idSelezionati.size} selezionati`;
-    }
-
-    async function esportaExcelSelezionati() {
-      const idsArray = Array.from(idSelezionati);
-      try {
-        const res = await fetch("/esporta_excel", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ids: idsArray })
-        });
-        if (res.ok) {
-          const blob = await res.blob();
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "inventario_selezionato.csv";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          mostraNotificaSuccesso("Esportazione completata", "File scaricato con successo!");
-        } else {
-          alert("Errore durante l'esportazione");
-        }
-      } catch (e) {
-        alert("Errore di connessione");
-      }
-    }
-
-    function mostraNotificaSuccesso(titolo = "Operazione completata", messaggio = "Modifiche salvate con successo!") {
-      const toast = document.getElementById("toastSuccess");
-      document.getElementById("toastTitle").innerText = titolo;
-      document.getElementById("toastMessage").innerText = messaggio;
-      toast.style.display = "flex";
-      setTimeout(() => { toast.style.display = "none"; }, 3500);
-    }
-
-    function eseguiLogin() {
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value.trim();
-      if (u === "Terminee" && p === "Eli0105!") {
-        loggedUser = u;
-        loggedPass = p;
-        document.getElementById("authStatus").innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-xs text-emerald-400 font-semibold">👤 Connesso: ${u}</span>
-            <button onclick="logout()" class="text-xs text-slate-300 hover:text-white underline">Logout</button>
-          </div>`;
-        document.getElementById("adminActions").classList.remove("hidden");
-        closeLoginModal();
-        applicaOrdinamento();
-      } else {
-        document.getElementById("loginError").classList.remove("hidden");
-      }
-    }
-
-    function logout() {
-      loggedUser = null;
-      loggedPass = null;
-      document.getElementById("authStatus").innerHTML = `
-        <button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-xs px-3 py-1.5 rounded font-semibold transition">
-          🔒 Login Gestione (Admin)
-        </button>`;
-      document.getElementById("adminActions").classList.add("hidden");
-      applicaOrdinamento();
-    }
-
-    async function eseguiRicerca(targetId = null, previousScroll = null) {
-      const q = document.getElementById("searchQuery").value.trim();
-      const cont = document.getElementById("risultati");
-
-      try {
-        const res = await fetch(`/cerca?testo=${encodeURIComponent(q)}`);
-        if (!res.ok) throw new Error("Errore risposta server");
-        currentResults = await res.json();
-        
-        if (!targetId) {
-          currentPage = 1;
-        } else {
-          const index = currentResults.findIndex(item => item.id === targetId);
-          if (index !== -1 && !mostraTuttoAttivo) {
-            currentPage = Math.floor(index / pageSize) + 1;
-          }
-        }
-
-        applicaOrdinamento();
-
-        if (targetId) {
-          setTimeout(() => {
-            const el = document.getElementById(`asset-card-${targetId}`);
-            if (el) {
-              el.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else if (previousScroll !== null) {
-              window.scrollTo({ top: previousScroll, behavior: "instant" });
-            }
-          }, 50);
-        }
-      } catch (e) {
-        cont.innerHTML = "<p class='text-red-500 text-center py-4 bg-white rounded-lg border'>Errore di caricamento dati dal server.</p>";
-      }
-    }
-
-    function applicaOrdinamento() {
-      const criterio = document.getElementById("sortFilter").value;
-      currentResults.sort((a, b) => {
-        if (criterio === "modello_asc") return (a.modello || "").localeCompare(b.modello || "");
-        if (criterio === "modello_desc") return (b.modello || "").localeCompare(a.modello || "");
-        if (criterio === "cespite_asc") return (a.cespite || "").localeCompare(b.cespite || "", undefined, { numeric: true });
-        if (criterio === "rilevazione_desc") return parseDate(b.ultima_rilevazione) - parseDate(a.ultima_rilevazione);
-        return 0;
-      });
-      renderizzaVista();
-    }
-
-    function parseDate(str) {
-      if (!str) return 0;
-      const parts = str.split(/[\/\s:]/);
-      if (parts.length >= 3) {
-        return new Date(parts[2], parts[1]-1, parts[0], parts[3]||0, parts[4]||0).getTime();
-      }
-      return 0;
     }
 
     function toggleMostraTutto() {
@@ -617,9 +337,40 @@
 
     function getPaginazioneRange(current, total) {
       if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-      if (current <= 4) return [1, 2, 3, 4, 5, "...", total];
-      if (current >= total - 3) return [1, "...", total - 4, total - 3, total - 2, total - 1, total];
-      return [1, "...", current - 1, current, current + 1, "...", total];
+      if (current <= 4) return [1, 2, 3, 4, 5, '...', total];
+      if (current >= total - 3) return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+      return [1, '...', current - 1, current, current + 1, '...', total];
+    }
+
+    function eseguiLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      if (u === "Terminee" && p === "Eli0105!") {
+        loggedUser = u; loggedPass = p;
+        document.getElementById("authStatus").innerHTML = `<span class="text-xs text-emerald-400 font-semibold">Connesso: ${u}</span>`;
+        document.getElementById("adminActions").classList.remove("hidden");
+        closeLoginModal(); eseguiRicerca();
+      } else { document.getElementById("loginError").classList.remove("hidden"); }
+    }
+
+    async function eseguiRicerca() {
+      const q = document.getElementById("searchQuery").value.trim();
+      const res = await fetch(`/cerca?testo=${encodeURIComponent(q)}`);
+      currentResults = await res.json();
+      currentPage = 1;
+      applicaOrdinamento();
+    }
+
+    function applicaOrdinamento() {
+      const criterio = document.getElementById("sortFilter").value;
+      currentResults.sort((a, b) => {
+        if (criterio === "modello_asc") return (a.modello || "").localeCompare(b.modello || "");
+        if (criterio === "modello_desc") return (b.modello || "").localeCompare(a.modello || "");
+        if (criterio === "cespite_asc") return (a.cespite || "").localeCompare(b.cespite || "", undefined, { numeric: true });
+        if (criterio === "rilevazione_desc") return (b.id || 0) - (a.id || 0);
+        return 0;
+      });
+      renderizzaVista();
     }
 
     function renderizzaVista() {
@@ -629,8 +380,8 @@
       const pageControls = document.getElementById("pageControls");
       const btnToggle = document.getElementById("btnToggleAll");
 
-      if (!currentResults || currentResults.length === 0) {
-        cont.innerHTML = "<div class='p-6 bg-white rounded-lg border text-center text-slate-500'>Nessun bene trovato.</div>";
+      if (!currentResults.length) {
+        cont.innerHTML = "<div class='p-6 bg-white rounded border text-center text-slate-500'>Nessun bene trovato.</div>";
         pagBar.classList.add("hidden");
         return;
       }
@@ -654,360 +405,133 @@
         pagInfo.innerHTML = `Visualizzati <strong>${startIndex + 1}-${endIndex}</strong> di <strong>${totale}</strong> asset`;
         btnToggle.innerText = "👁️ Mostra tutto";
 
-        let buttonsHtml = `
-          <button onclick="vaiAPagina(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-400"' : 'class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 shadow-sm transition"'}>
-            ◀ Prec
-          </button>
-        `;
-
+        let buttonsHtml = `<button onclick="vaiAPagina(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 rounded-lg border text-xs text-slate-400"' : 'class="px-3 py-1.5 rounded-lg border hover:bg-slate-100 text-xs font-semibold text-slate-700"'}>◀ Prec</button>`;
+        
         const range = getPaginazioneRange(currentPage, totalPages);
         range.forEach(item => {
-          if (item === "...") {
+          if (item === '...') {
             buttonsHtml += `<span class="px-2 text-slate-400 font-bold text-xs">...</span>`;
           } else if (item === currentPage) {
-            buttonsHtml += `<button class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-xs shadow-sm flex items-center justify-center">${item}</button>`;
+            buttonsHtml += `<button class="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center">${item}</button>`;
           } else {
-            buttonsHtml += `<button onclick="vaiAPagina(${item})" class="w-8 h-8 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-xs text-slate-700 shadow-sm flex items-center justify-center transition">${item}</button>`;
+            buttonsHtml += `<button onclick="vaiAPagina(${item})" class="w-8 h-8 rounded-lg border bg-white hover:bg-slate-100 font-semibold text-xs text-slate-700 flex items-center justify-center">${item}</button>`;
           }
         });
 
-        buttonsHtml += `
-          <button onclick="vaiAPagina(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-400"' : 'class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 shadow-sm transition"'}>
-            Succ ▶
-          </button>
-        `;
+        buttonsHtml += `<button onclick="vaiAPagina(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed px-3 py-1.5 rounded-lg border text-xs text-slate-400"' : 'class="px-3 py-1.5 rounded-lg border hover:bg-slate-100 text-xs font-semibold text-slate-700"'}>Succ ▶</button>`;
         pageControls.innerHTML = buttonsHtml;
       }
 
       cont.innerHTML = elementiDaMostrare.map(item => {
-        const numLicenze = (item.licenze || []).length;
         const isChecked = idSelezionati.has(item.id) ? "checked" : "";
+        const checkboxHtml = modalitaSelezioneAttiva ? `<input type="checkbox" data-id="${item.id}" ${isChecked} onclick="gestisciSingolaSelezione(this)" class="item-checkbox w-5 h-5 rounded text-blue-600 cursor-pointer mr-4">` : '';
         
         let imgTag = `<div class="text-xs text-slate-400 text-center py-10 font-medium">Nessuna foto</div>`;
         if (item.foto_url && item.foto_url.trim() !== "") {
-          let urlPuro = item.foto_url.trim().replace(/^\/+/, '');
-          if (urlPuro.startsWith('immagini/')) {
-            urlPuro = urlPuro.replace('immagini/', '');
-          }
-          const finalSrc = `/immagini/${urlPuro}`;
-          
-          imgTag = `
-            <img src="${finalSrc}" class="h-32 w-full object-contain rounded-lg" onerror="if(this.src.endsWith('.jpg')) { this.src = this.src.replace('.jpg', '.webp'); } else if(this.src.endsWith('.webp')) { this.src = this.src.replace('.webp', '.png'); } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }">
-            <div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>
-          `;
+          let urlPuro = item.foto_url.trim().replace(/^\/+/, '').replace('immagini/', '');
+          imgTag = `<img src="/immagini/${urlPuro}" class="h-32 w-full object-contain rounded-lg" onerror="this.style.display='none';this.nextElementSibling.style.display='block';"><div class="text-xs text-slate-400 text-center py-10 font-medium" style="display:none;">Nessuna foto</div>`;
         }
 
         return `
-        <div id="asset-card-${item.id}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 transition-all duration-300 items-center md:items-stretch relative">
-          <!-- Checkbox selezione -->
-          <div class="absolute top-4 left-4 z-10">
-            <input type="checkbox" data-id="${item.id}" ${isChecked} onclick="gestisciSingolaSelezione(this)" class="item-checkbox w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
-          </div>
-
-          <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50/80 rounded-xl p-3 border border-slate-200/60 shadow-xs flex-shrink-0 min-h-[140px] pl-6">
-            ${imgTag}
-          </div>
-          <div class="w-full md:w-3/4 flex flex-col justify-between">
-            <div>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row gap-5 items-center md:items-stretch">
+          <div class="flex items-center w-full">
+            ${checkboxHtml}
+            <div class="w-full md:w-1/4 flex items-center justify-center bg-slate-50 rounded-xl p-3 border border-slate-200 flex-shrink-0 min-h-[140px] mr-5">
+              ${imgTag}
+            </div>
+            <div class="flex-grow">
               <div class="flex justify-between items-start">
-                <div class="flex flex-wrap items-center gap-2 pl-4 md:pl-0">
-                  <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold border border-blue-200">${item.ubicazione || 'Laurentina'}</span>
-                  ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium border border-emerald-200">📅 Rilevato il: ${item.ultima_rilevazione}</span>` : ''}
+                <div class="flex items-center gap-2">
+                  <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">${item.ubicazione || '-'}</span>
+                  ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium">📅 ${item.ultima_rilevazione}</span>` : ''}
                 </div>
-                ${loggedUser ? `
-                  <div class="flex gap-1.5">
-                    <button onclick='openLicenzaModalPerSeriale("${item.seriale || ''}")' class="text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 px-2.5 py-1 rounded font-semibold border border-purple-200 shadow-sm transition">+ Licenza</button>
-                    <button onclick='duplicaAsset(${JSON.stringify(item)})' class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded font-semibold border border-indigo-200 shadow-sm transition">📑 Duplica</button>
-                    <button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded font-semibold border shadow-sm transition">✏️ Modifica</button>
-                    <button onclick='eliminaAsset(${item.id}, "${item.modello.replace(/"/g, '&quot;')}")' class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded font-semibold border border-rose-200 shadow-sm transition">🗑 Elimina</button>
-                  </div>
-                ` : ''}
+                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold border">✏️ Modifica</button>` : ''}
               </div>
               <h2 class="text-lg font-bold text-slate-900 mt-1">${item.modello}</h2>
               <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs mt-3 text-slate-600">
-                <p><strong class="text-slate-800">Cespite / CAPEX:</strong> ${item.cespite || '-'}</p>
-                <p><strong class="text-slate-800">Seriale:</strong> <span class="font-mono font-semibold text-slate-900">${item.seriale || '-'}</span></p>
-                <p><strong class="text-slate-800">Utente:</strong> ${item.utente || '-'}</p>
-                <p><strong class="text-slate-800">SO:</strong> ${item.os || '-'}</p>
-                <p class="col-span-2"><strong class="text-slate-800">RDA & OdA:</strong> <span class="font-semibold text-blue-800">${item.rda || '-'}</span></p>
-                <p><strong class="text-slate-800">Destinazione:</strong> ${item.destinazione || '-'}</p>
+                <p><strong>Cespite:</strong> ${item.cespite || '-'}</p>
+                <p><strong>Seriale:</strong> <span class="font-mono font-semibold text-slate-900">${item.seriale || '-'}</span></p>
+                <p><strong>Utente:</strong> ${item.utente || '-'}</p>
+                <p><strong>SO:</strong> ${item.os || '-'}</p>
+                <p class="col-span-2"><strong>RDA & OdA:</strong> <span class="text-blue-800 font-semibold">${item.rda || '-'}</span></p>
               </div>
-              <div class="mt-3 text-xs bg-slate-50 p-2.5 rounded border border-slate-100">
-                <strong class="text-slate-700">Specifiche:</strong> ${item.specifiche || 'Nessuna specifica'}
-                ${item.password ? `<span class="ml-3 text-slate-500 font-mono">| Pwd: ${item.password}</span>` : ''}
+              <div class="mt-3 text-xs bg-slate-50 p-2.5 rounded border">
+                <strong>Specifiche:</strong> ${item.specifiche || '-'}
+                ${item.password ? `<span class="ml-3 font-mono text-slate-500">| Pwd: ${item.password}</span>` : ''}
               </div>
-
-              <!-- TENDINA LICENZE APPLICATIVE -->
-              ${numLicenze > 0 ? `
-              <div class="mt-3 border-t border-slate-100 pt-2">
-                <button onclick="toggleTendinaLicenze(${item.id})" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
-                  <span>📜 Visualizza licenza prodotto</span>
-                  <span class="bg-indigo-600 text-white rounded-full px-1.5 py-0.2 text-[10px] font-bold">${numLicenze}</span>
-                  <span id="icona-tendina-${item.id}" class="text-[10px] ml-1">▼</span>
-                </button>
-
-                <div id="tendina-licenze-${item.id}" class="hidden mt-3 bg-gradient-to-br from-slate-50 to-indigo-50/30 rounded-xl p-3.5 border border-indigo-100 shadow-sm space-y-3">
-                  ${(item.licenze || []).map(lic => `
-                    <div class="bg-white rounded-lg p-3 border border-slate-200 shadow-xs relative">
-                      <div class="flex justify-between items-start">
-                        <div>
-                          <span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">${lic.tipologia || 'Software'}</span>
-                          <h4 class="text-sm font-bold text-slate-900 mt-1">${lic.nome_software}</h4>
-                        </div>
-                        ${loggedUser ? `
-                          <div class="flex items-center gap-2">
-                            <button onclick='apriFormModificaLicenza(${JSON.stringify(lic)})' class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold px-2 py-0.5 rounded border border-blue-200 transition">✏️ Modifica</button>
-                            <button onclick="eliminaLicenzaSingola(${lic.id})" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded border border-rose-200 transition">🗑 Elimina</button>
-                          </div>
-                        ` : ''}
-                      </div>
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs mt-2 text-slate-600">
-                        <p><strong class="text-slate-800">Tipo Licenza:</strong> ${lic.tipo_licenza || '-'}</p>
-                        <p><strong class="text-slate-800">Account:</strong> ${lic.account || '-'}</p>
-                        <p><strong class="text-slate-800">Password:</strong> <span class="font-mono bg-slate-100 px-1 rounded">${lic.password || '-'}</span></p>
-                        <p><strong class="text-slate-800">Fonte:</strong> ${lic.fonte || '-'}</p>
-                      </div>
-                      ${lic.note ? `
-                        <div class="mt-2 text-[11px] bg-amber-50/60 border border-amber-200 text-amber-900 p-2 rounded">
-                          <strong>Note operative:</strong> ${lic.note}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `).join("")}
-                </div>
-              </div>
-              ` : ''}
-
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
       }).join("");
     }
 
-    async function salvaNuovaLicenza() {
-      const seriale = document.getElementById("licSeriale").value.trim();
-      const nome = document.getElementById("licNome").value.trim();
-      const idVal = document.getElementById("licId").value ? parseInt(document.getElementById("licId").value) : null;
+    async function caricaFotoLocale() {
+      const f = document.getElementById("fileFotoInput").files[0];
+      if (!f) return alert("Seleziona file");
+      const fd = new FormData(); fd.append("file", f);
+      const res = await fetch("/upload_foto", { method: "POST", headers: { "auth-user": loggedUser, "auth-pass": loggedPass }, body: fd });
+      if (res.ok) { const d = await res.json(); document.getElementById("formFoto").value = d.url; document.getElementById("fotoStatus").innerText = "Caricata!"; }
+    }
 
-      if (!seriale || !nome) {
-        alert("Il Seriale Macchina (o GLOBALE) e il Nome Software sono obbligatori");
-        return;
-      }
-
+    async function salvaDatiAsset() {
       const payload = {
-        id: idVal,
-        seriale_macchina: seriale,
-        nome_software: nome,
-        tipologia: document.getElementById("licTipologia").value.trim(),
-        tipo_licenza: document.getElementById("licTipo").value.trim(),
-        modello_macchina: "",
-        locazione: "Showroom",
-        account: document.getElementById("licAccount").value.trim(),
-        password: document.getElementById("licPassword").value.trim(),
-        note: document.getElementById("licNote").value.trim(),
-        fonte: document.getElementById("licFonte").value.trim()
+        id: document.getElementById("formId").value ? parseInt(document.getElementById("formId").value) : null,
+        cespite: document.getElementById("formCespite").value,
+        seriale: document.getElementById("formSeriale").value,
+        modello: document.getElementById("formModello").value,
+        ubicazione: document.getElementById("formUbicazione").value,
+        ultima_rilevazione: "01/10/2026",
+        utente: document.getElementById("formUtente").value,
+        password: document.getElementById("formPassword").value,
+        os: document.getElementById("formOS").value,
+        specifiche: document.getElementById("formSpecifiche").value,
+        destinazione: document.getElementById("formDestinazione").value,
+        rda: document.getElementById("formRDA").value,
+        foto_url: document.getElementById("formFoto").value
       };
-
-      try {
-        const res = await fetch("/salva_licenza", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "auth-user": loggedUser,
-            "auth-pass": loggedPass
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-          closeLicenzaModal();
-          mostraNotificaSuccesso("Licenza Salvata", idVal ? "Modifiche salvate!" : "Licenza aggiunta!");
-          eseguiRicerca();
-          const container = document.getElementById("containerPiattaformeGlobali");
-          if (!container.classList.contains("hidden")) {
-            togglePiattaformeGlobali();
-            togglePiattaformeGlobali();
-          }
-        } else {
-          alert("Errore salvataggio licenza o non autorizzato");
-        }
-      } catch (e) {
-        alert("Errore di connessione");
-      }
-    }
-
-    async function eliminaLicenzaSingola(id, isGlobale = false) {
-      if (!confirm("Vuoi rimuovere definitivamente questa licenza?")) return;
-      try {
-        const res = await fetch(`/elimina_licenza/${id}`, {
-          method: "DELETE",
-          headers: { "auth-user": loggedUser, "auth-pass": loggedPass }
-        });
-        if (res.ok) {
-          mostraNotificaSuccesso("Rimosso", "Licenza rimossa con successo!");
-          eseguiRicerca();
-          if (isGlobale) {
-            const container = document.getElementById("containerPiattaformeGlobali");
-            container.classList.add("hidden");
-            togglePiattaformeGlobali();
-          }
-        }
-      } catch (e) { alert("Errore di rete"); }
-    }
-
-    async function apriFormNuovo() {
-      document.getElementById("modalTitle").innerText = "Nuovo Asset";
-      document.getElementById("formId").value = "";
-      document.getElementById("btnEliminaModal").classList.add("hidden");
-      document.getElementById("formCespite").value = "";
-      document.getElementById("formSeriale").value = "";
-      document.getElementById("formModello").value = "";
-      document.getElementById("formUbicazione").value = "Laurentina";
-      document.getElementById("formRilevazione").value = "01/10/2026";
-      document.getElementById("formUtente").value = "";
-      document.getElementById("formPassword").value = "";
-      document.getElementById("formOS").value = "";
-      document.getElementById("formSpecifiche").value = "";
-      document.getElementById("formDestinazione").value = "";
-      document.getElementById("formRDA").value = "";
-      document.getElementById("formFoto").value = "";
-      document.getElementById("fotoStatus").innerText = "";
-      document.getElementById("fileFotoInput").value = "";
-      document.getElementById("assetModal").classList.remove("hidden");
-    }
-
-    function apriFormModifica(item) {
-      document.getElementById("modalTitle").innerText = "Modifica Asset #" + item.id;
-      document.getElementById("formId").value = item.id;
-      document.getElementById("btnEliminaModal").classList.remove("hidden");
-      document.getElementById("formCespite").value = item.cespite || "";
-      document.getElementById("formSeriale").value = item.seriale || "";
-      document.getElementById("formModello").value = item.modello || "";
-      document.getElementById("formUbicazione").value = item.ubicazione || "Laurentina";
-      document.getElementById("formRilevazione").value = item.ultima_rilevazione || "";
-      document.getElementById("formUtente").value = item.utente || "";
-      document.getElementById("formPassword").value = item.password || "";
-      document.getElementById("formOS").value = item.os || "";
-      document.getElementById("formSpecifiche").value = item.specifiche || "";
-      document.getElementById("formDestinazione").value = item.destinazione || "";
-      document.getElementById("formRDA").value = item.rda || "";
-      document.getElementById("formFoto").value = item.foto_url || "";
-      document.getElementById("fotoStatus").innerText = item.foto_url ? "Foto presente" : "";
-      document.getElementById("fileFotoInput").value = "";
-      document.getElementById("assetModal").classList.remove("hidden");
-    }
-
-    async function duplicaAsset(item) {
-      document.getElementById("modalTitle").innerText = "📑 Duplica Asset da " + item.modello;
-      document.getElementById("formId").value = "";
-      document.getElementById("btnEliminaModal").classList.add("hidden");
-      document.getElementById("formCespite").value = item.cespite || "";
-      document.getElementById("formSeriale").value = "";
-      document.getElementById("formModello").value = item.modello || "";
-      document.getElementById("formUbicazione").value = item.ubicazione || "Laurentina";
-      document.getElementById("formRilevazione").value = "01/10/2026";
-      document.getElementById("formUtente").value = item.utente || "";
-      document.getElementById("formPassword").value = item.password || "";
-      document.getElementById("formOS").value = item.os || "";
-      document.getElementById("formSpecifiche").value = item.specifiche || "";
-      document.getElementById("formDestinazione").value = item.destinazione || "";
-      document.getElementById("formRDA").value = item.rda || "";
-      document.getElementById("formFoto").value = item.foto_url || "";
-      document.getElementById("fotoStatus").innerText = item.foto_url ? "Foto ereditata" : "";
-      document.getElementById("fileFotoInput").value = "";
-      document.getElementById("assetModal").classList.remove("hidden");
-    }
-
-    async function eliminaAsset(id, modello) {
-      if (!confirm(`Sei sicura di voler eliminare definitivamente:\n\n"${modello}" (ID #${id})?`)) return;
-      try {
-        const res = await fetch(`/elimina/${id}`, {
-          method: "DELETE",
-          headers: { "auth-user": loggedUser, "auth-pass": loggedPass }
-        });
-        if (res.ok) {
-          mostraNotificaSuccesso("Eliminato", "Asset rimosso definitivamente!");
-          eseguiRicerca();
-        }
-      } catch (e) { alert("Errore di rete"); }
+      const res = await fetch("/salva", { method: "POST", headers: { "Content-Type": "application/json", "auth-user": loggedUser, "auth-pass": loggedPass }, body: JSON.stringify(payload) });
+      if (res.ok) { closeAssetModal(); eseguiRicerca(); } else { alert("Errore salvataggio o non autorizzato"); }
     }
 
     async function eliminaAssetDaForm() {
       const id = document.getElementById("formId").value;
-      const modello = document.getElementById("formModello").value;
-      if (id) {
-        closeAssetModal();
-        await eliminaAsset(parseInt(id), modello);
-      }
+      if (!confirm("Eliminare definitivamente questo asset?")) return;
+      const res = await fetch(`/elimina/${id}`, { method: "DELETE", headers: { "auth-user": loggedUser, "auth-pass": loggedPass } });
+      if (res.ok) { closeAssetModal(); eseguiRicerca(); } else { alert("Errore eliminazione"); }
     }
 
-    async function caricaFotoLocale() {
-      const fileInput = document.getElementById("fileFotoInput");
-      const status = document.getElementById("fotoStatus");
-      if (!fileInput.files || fileInput.files.length === 0) {
-        alert("Seleziona prima un'immagine dal computer");
-        return;
-      }
-      status.innerText = "Caricamento in corso...";
-      const formData = new FormData();
-      formData.append("file", fileInput.files[0]);
-      try {
-        const res = await fetch("/upload_foto", {
-          method: "POST",
-          headers: { "auth-user": loggedUser, "auth-pass": loggedPass },
-          body: formData
-        });
-        const data = await res.json();
-        if (res.ok) {
-          document.getElementById("formFoto").value = data.url;
-          status.innerText = "✅ Foto caricata con successo!";
-        } else {
-          status.innerText = "❌ Errore caricamento foto";
-        }
-      } catch (err) { status.innerText = "❌ Errore connessione"; }
+    function apriFormModifica(item) {
+      document.getElementById("formId").value = item.id;
+      document.getElementById("formCespite").value = item.cespite || "";
+      document.getElementById("formSeriale").value = item.seriale || "";
+      document.getElementById("formModello").value = item.modello || "";
+      document.getElementById("formUbicazione").value = item.ubicazione || "";
+      document.getElementById("formUtente").value = item.utente || "";
+      document.getElementById("formPassword").value = item.password || "";
+      document.getElementById("formOS").value = item.os || "";
+      document.getElementById("formRDA").value = item.rda || "";
+      document.getElementById("formSpecifiche").value = item.specifiche || "";
+      document.getElementById("formDestinazione").value = item.destinazione || "";
+      document.getElementById("formFoto").value = item.foto_url || "";
+      document.getElementById("btnEliminaModal").classList.remove("hidden");
+      document.getElementById("assetModal").classList.remove("hidden");
     }
 
-    async function salvaDatiAsset() {
-      const targetId = document.getElementById("formId").value ? parseInt(document.getElementById("formId").value) : null;
-      const currentScroll = window.scrollY;
-
-      const payload = {
-        id: targetId,
-        cespite: document.getElementById("formCespite").value.trim(),
-        seriale: document.getElementById("formSeriale").value.trim(),
-        modello: document.getElementById("formModello").value.trim(),
-        ubicazione: document.getElementById("formUbicazione").value.trim() || "Laurentina",
-        ultima_rilevazione: "01/10/2026",
-        utente: document.getElementById("formUtente").value.trim(),
-        password: document.getElementById("formPassword").value.trim(),
-        os: document.getElementById("formOS").value.trim(),
-        specifiche: document.getElementById("formSpecifiche").value.trim(),
-        destinazione: document.getElementById("formDestinazione").value.trim(),
-        rda: document.getElementById("formRDA").value.trim(),
-        foto_url: document.getElementById("formFoto").value.trim()
-      };
-
-      if (!payload.modello) {
-        alert("Modello obbligatorio");
-        return;
-      }
-
-      const res = await fetch("/salva", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "auth-user": loggedUser,
-          "auth-pass": loggedPass
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        closeAssetModal();
-        mostraNotificaSuccesso("Operazione completata", "Modifiche salvate con successo!");
-        await eseguiRicerca(targetId, currentScroll);
-      }
+    async function apriFormNuovo() {
+      document.getElementById("formId").value = "";
+      document.getElementById("formCespite").value = "";
+      document.getElementById("formSeriale").value = "";
+      document.getElementById("formModello").value = "";
+      document.getElementById("formUbicazione").value = "Laurentina";
+      document.getElementById("formUtente").value = "";
+      document.getElementById("formPassword").value = "";
+      document.getElementById("formOS").value = "";
+      document.getElementById("formRDA").value = "";
+      document.getElementById("formSpecifiche").value = "";
+      document.getElementById("formDestinazione").value = "";
+      document.getElementById("formFoto").value = "";
+      document.getElementById("btnEliminaModal").classList.add("hidden");
+      document.getElementById("assetModal").classList.remove("hidden");
     }
 
     window.onload = () => eseguiRicerca();
