@@ -8,7 +8,6 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- NAVBAR CON TITOLO PULITO -->
   <nav class="bg-slate-900 text-white p-4 shadow">
     <div class="max-w-5xl mx-auto flex justify-between items-center">
       <div class="font-bold text-lg tracking-wide">Hardware & Software Directory</div>
@@ -17,7 +16,6 @@
   </nav>
 
   <div class="max-w-5xl mx-auto p-6">
-    <!-- BARRA PULITA CON ESPORTAZIONE A COMPARSA -->
     <div class="mb-6 bg-white rounded-xl p-4 shadow-sm border flex justify-between items-center gap-3">
       <div id="pannelloSelezione" class="hidden flex items-center gap-4 bg-blue-900 text-white px-4 py-2 rounded-lg shadow">
         <label class="flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
@@ -32,7 +30,6 @@
       </div>
     </div>
 
-    <!-- RICERCA E FILTRO ORDINA PER -->
     <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
       <h1 class="text-xl font-bold mb-3 text-slate-900">Ricerca Asset Hardware & Licenze</h1>
       <div class="flex flex-col md:flex-row gap-3">
@@ -74,7 +71,6 @@
 
     <div id="risultati" class="space-y-4"></div>
 
-    <!-- PAGINAZIONE ORDINATA -->
     <div id="paginationBar" class="mt-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white px-5 py-3.5 rounded-xl border border-slate-200 shadow-sm hidden">
       <div id="paginationInfo" class="text-xs font-medium text-slate-500 whitespace-nowrap"></div>
       <div id="pageControls" class="flex flex-wrap items-center justify-center gap-1"></div>
@@ -353,10 +349,26 @@
       const p = document.getElementById("loginPass").value.trim();
       if (u === "Terminee" && p === "Eli0105!") {
         loggedUser = u; loggedPass = p;
-        document.getElementById("authStatus").innerHTML = `<span class="text-xs text-emerald-400 font-semibold">Connesso: ${u}</span>`;
+        document.getElementById("authStatus").innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-emerald-400 font-semibold">👤 ${u}</span>
+            <button onclick="eseguiLogout()" class="bg-rose-600 hover:bg-rose-700 text-xs px-3 py-1.5 rounded font-semibold transition">🚪 Esci</button>
+          </div>`;
         document.getElementById("adminActions").classList.remove("hidden");
-        closeLoginModal(); eseguiRicerca();
+        closeLoginModal();
+        document.getElementById("loginUser").value = "";
+        document.getElementById("loginPass").value = "";
+        document.getElementById("loginError").classList.add("hidden");
+        eseguiRicerca();
       } else { document.getElementById("loginError").classList.remove("hidden"); }
+    }
+
+    function eseguiLogout() {
+      loggedUser = null;
+      loggedPass = null;
+      document.getElementById("authStatus").innerHTML = `<button onclick="openLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-xs px-3 py-1.5 rounded font-semibold transition">🔒 Login Admin</button>`;
+      document.getElementById("adminActions").classList.add("hidden");
+      eseguiRicerca();
     }
 
     async function eseguiRicerca() {
@@ -452,7 +464,7 @@
                   <span class="text-xs uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">${item.ubicazione || '-'}</span>
                   ${item.ultima_rilevazione ? `<span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-medium">📅 ${item.ultima_rilevazione}</span>` : ''}
                 </div>
-                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold border">✏️ Modifica</button>` : ''}
+                ${loggedUser ? `<button onclick='apriFormModifica(${JSON.stringify(item)})' class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-semibold border">✏️️ Modifica</button>` : ''}
               </div>
               <h2 class="text-lg font-bold text-slate-900 mt-1">${item.modello}</h2>
               <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs mt-3 text-slate-600">
@@ -467,7 +479,7 @@
                 ${item.password ? `<span class="ml-3 font-mono text-slate-500">| Pwd: ${item.password}</span>` : ''}
               </div>
 
-              <!-- TENDINA LICENZE APPLICATIVE DEL DISPOSITIVO -->
+              <!-- MENU A TENDINA LICENZE APPLICATIVE DEL DISPOSITIVO -->
               ${numLicenze > 0 ? `
               <div class="mt-3 border-t border-slate-100 pt-2">
                 <button onclick="toggleTendinaLicenze(${item.id})" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
