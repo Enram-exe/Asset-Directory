@@ -1,15 +1,22 @@
 import os
-import sqlite3
-import pandas as pd
+import io
+import csv
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 app = FastAPI()
 
-DB_NAME = "inventario.db"
+# INCOLLA QUI LA TUA STRINGA DI CONNESSIONE DI SUPABASE
+DATABASE_URL = "postgresql://postgres:TUA_PASSWORD_QUI@db.tuo-progetto.supabase.co:5432/postgres"
+
+def get_db():
+    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+
 IMG_DIR = "immagini"
 os.makedirs(IMG_DIR, exist_ok=True)
 app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
@@ -143,24 +150,19 @@ LICENZE_INIZIALI = [
     {"seriale_macchina": "GLOBALE", "nome_software": "Microsoft Office Professional Plus", "tipologia": "Produttività", "tipo_licenza": "Licenza Globale Showroom", "modello_macchina": "Varie Postazioni Showroom", "locazione": "Showroom", "account": "Showroom Admin", "password": "Office2025!", "note": "Pacchetto Office condiviso Showroom", "fonte": "OdA 8000308445"}
 ]
 
-def get_db():
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    return conn
-
 def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute("""
         CREATE TABLE IF NOT EXISTS inventario (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             cespite TEXT, seriale TEXT, modello TEXT, ubicazione TEXT, ultima_rilevazione TEXT,
             utente TEXT, password TEXT, os TEXT, specifiche TEXT, destinazione TEXT, rda TEXT, foto_url TEXT
         )
     """)
     c.execute("""
         CREATE TABLE IF NOT EXISTS licenze (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             seriale_macchina TEXT, nome_software TEXT, tipologia TEXT, tipo_licenza TEXT,
             modello_macchina TEXT, locazione TEXT, account TEXT, password TEXT, note TEXT, fonte TEXT
         )
@@ -168,22 +170,23 @@ def init_db():
     conn.commit()
 
     c.execute("SELECT COUNT(*) FROM licenze")
-    if c.fetchone()[0] == 0:
+    if c.fetchone()["count"] == 0:
         for d in LICENZE_INIZIALI:
             c.execute("""
                 INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """, (d["seriale_macchina"], d["nome_software"], d["tipologia"], d["tipo_licenza"], d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]))
         conn.commit()
 
     c.execute("SELECT COUNT(*) FROM inventario")
-    if c.fetchone()[0] == 0:
+    if c.fetchone()["count"] == 0:
         for a in DISPOSITIVI_INIZIALI:
             c.execute("""
                 INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """, (a.get("cespite"), a.get("seriale"), a.get("modello"), a.get("ubicazione"), a.get("ultima_rilevazione"), a.get("utente"), a.get("password"), a.get("os"), a.get("specifiche"), a.get("destinazione"), a.get("rda"), a.get("foto_url")))
         conn.commit()
+    c.close()
     conn.close()
 
 init_db()
@@ -221,23 +224,33 @@ class ExportIdsModel(BaseModel):
 
 @app.get("/")
 def home():
-    return FileResponse("index.html")
+    if os.path.exists("index.html"):
+        with open("index.html", "r", encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    return "File index.html non trovato."
 
 @app.get("/cerca")
 def cerca(testo: str = ""):
     conn = get_db()
     c = conn.cursor()
-    query = "SELECT * FROM inventario WHERE cespite LIKE ? OR seriale LIKE ? OR modello LIKE ? OR ubicazione LIKE ? OR utente LIKE ? ORDER BY id ASC"
-    param = f"%{testo}%"
-    rows = c.execute(query, (param, param, param, param, param)).fetchall()
+    t = f"%{testo}%"
+    query = """
+        SELECT * FROM inventario 
+        WHERE cespite ILIKE %s OR seriale ILIKE %s OR modello ILIKE %s OR ubicazione ILIKE %s OR utente ILIKE %s 
+        ORDER BY id ASC
+    """
+    c.execute(query, (t, t, t, t, t))
+    rows = c.fetchall()
     
     res = []
     for r in rows:
         item = dict(r)
-        lic_rows = c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(?))", (item["seriale"],)).fetchall()
+        c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(%s))", (item["seriale"],))
+        lic_rows = c.fetchall()
         item["licenze"] = [dict(lr) for lr in lic_rows]
         res.append(item)
         
+    c.close()
     conn.close()
     return res
 
@@ -245,8 +258,10 @@ def cerca(testo: str = ""):
 def piattaforme_globali():
     conn = get_db()
     c = conn.cursor()
-    rows = c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = 'GLOBALE'").fetchall()
+    c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = 'GLOBALE'")
+    rows = c.fetchall()
     res = [dict(r) for r in rows]
+    c.close()
     conn.close()
     return res
 
@@ -255,15 +270,28 @@ def esporta_excel(data: ExportIdsModel):
     conn = get_db()
     c = conn.cursor()
     if not data.ids:
-        rows = c.execute("SELECT * FROM inventario ORDER BY id ASC").fetchall()
+        c.execute("SELECT * FROM inventario ORDER BY id ASC")
+        rows = c.fetchall()
     else:
-        placeholders = ','.join(['?'] * len(data.ids))
-        rows = c.execute(f"SELECT * FROM inventario WHERE id IN ({placeholders}) ORDER BY id ASC", data.ids).fetchall()
+        format_strings = ','.join(['%s'] * len(data.ids))
+        c.execute(f"SELECT * FROM inventario WHERE id IN ({format_strings}) ORDER BY id ASC", tuple(data.ids))
+        rows = c.fetchall()
+    c.close()
     conn.close()
-    lista_dati = [{"ID": r["id"], "Cespite": r["cespite"], "Seriale": r["seriale"], "Modello": r["modello"], "Ubicazione": r["ubicazione"], "Specifiche": r["specifiche"]} for r in rows]
-    df = pd.DataFrame(lista_dati)
-    csv_data = df.to_csv(index=False, sep=';', encoding='utf-8-sig')
-    return Response(content=csv_data, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=inventario_selezionato.csv"})
+    
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=';')
+    writer.writerow(["ID", "Cespite", "Seriale", "Modello", "Ubicazione", "Ultima Rilevazione", "Utente", "OS", "RDA", "Specifiche"])
+    for r in rows:
+        r_dict = dict(r)
+        writer.writerow([
+            r_dict.get("id"), r_dict.get("cespite"), r_dict.get("seriale"), 
+            r_dict.get("modello"), r_dict.get("ubicazione"), r_dict.get("ultima_rilevazione"), 
+            r_dict.get("utente"), r_dict.get("os"), r_dict.get("rda"), r_dict.get("specifiche")
+        ])
+    
+    output.seek(0)
+    return Response(content=output.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=inventario_selezionato.csv"})
 
 @app.post("/salva")
 def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
@@ -273,17 +301,18 @@ def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass:
     c = conn.cursor()
     if asset.id:
         c.execute("""
-            UPDATE inventario SET cespite=?, seriale=?, modello=?, ubicazione=?, ultima_rilevazione=?,
-            utente=?, password=?, os=?, specifiche=?, destinazione=?, rda=?, foto_url=? WHERE id=?
+            UPDATE inventario SET cespite=%s, seriale=%s, modello=%s, ubicazione=%s, ultima_rilevazione=%s,
+            utente=%s, password=%s, os=%s, specifiche=%s, destinazione=%s, rda=%s, foto_url=%s WHERE id=%s
         """, (asset.cespite, asset.seriale, asset.modello, asset.ubicazione, asset.ultima_rilevazione,
               asset.utente, asset.password, asset.os, asset.specifiche, asset.destinazione, asset.rda, asset.foto_url, asset.id))
     else:
         c.execute("""
             INSERT INTO inventario (cespite, seriale, modello, ubicazione, ultima_rilevazione, utente, password, os, specifiche, destinazione, rda, foto_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """, (asset.cespite, asset.seriale, asset.modello, asset.ubicazione, asset.ultima_rilevazione,
               asset.utente, asset.password, asset.os, asset.specifiche, asset.destinazione, asset.rda, asset.foto_url))
     conn.commit()
+    c.close()
     conn.close()
     return {"status": "ok"}
 
@@ -293,8 +322,9 @@ def elimina(asset_id: int, auth_user: Optional[str] = Header(None), auth_pass: O
         raise HTTPException(status_code=401, detail="Non autorizzato")
     conn = get_db()
     c = conn.cursor()
-    c.execute("DELETE FROM inventario WHERE id=?", (asset_id,))
+    c.execute("DELETE FROM inventario WHERE id=%s", (asset_id,))
     conn.commit()
+    c.close()
     conn.close()
     return {"status": "ok"}
 
@@ -306,17 +336,18 @@ def salva_licenza(licenza: LicenzaModel, auth_user: Optional[str] = Header(None)
     c = conn.cursor()
     if licenza.id:
         c.execute("""
-            UPDATE licenze SET seriale_macchina=?, nome_software=?, tipologia=?, tipo_licenza=?,
-            account=?, password=?, note=?, fonte=? WHERE id=?
+            UPDATE licenze SET seriale_macchina=%s, nome_software=%s, tipologia=%s, tipo_licenza=%s,
+            account=%s, password=%s, note=%s, fonte=%s WHERE id=%s
         """, (licenza.seriale_macchina, licenza.nome_software, licenza.tipologia, licenza.tipo_licenza,
               licenza.account, licenza.password, licenza.note, licenza.fonte, licenza.id))
     else:
         c.execute("""
             INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, account, password, note, fonte)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         """, (licenza.seriale_macchina, licenza.nome_software, licenza.tipologia, licenza.tipo_licenza,
               licenza.account, licenza.password, licenza.note, licenza.fonte))
     conn.commit()
+    c.close()
     conn.close()
     return {"status": "ok"}
 
@@ -326,8 +357,9 @@ def elimina_licenza(licenza_id: int, auth_user: Optional[str] = Header(None), au
         raise HTTPException(status_code=401, detail="Non autorizzato")
     conn = get_db()
     c = conn.cursor()
-    c.execute("DELETE FROM licenze WHERE id=?", (licenza_id,))
+    c.execute("DELETE FROM licenze WHERE id=%s", (licenza_id,))
     conn.commit()
+    c.close()
     conn.close()
     return {"status": "ok"}
 
