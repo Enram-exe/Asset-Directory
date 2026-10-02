@@ -4,36 +4,60 @@
     <meta charset="UTF-8">
     <title>Inventario Hardware Showroom</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f6f9; color: #333; }
-        h1 { color: #004080; }
-        .search-box { margin-bottom: 20px; }
-        input[type="text"], input[type="password"] { padding: 8px; width: 300px; margin-right: 10px; }
-        button { padding: 8px 15px; background-color: #004080; color: white; border: none; cursor: pointer; border-radius: 4px; }
-        button:hover { background-color: #003366; }
-        .btn-danger { background-color: #cc0000; }
+        :root {
+            --primary: #004080;
+            --primary-dark: #002b55;
+            --accent: #ff8c00;
+            --danger: #cc0000;
+            --success: #28a745;
+            --bg-light: #f4f6f9;
+            --border: #ddd;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; background-color: var(--bg-light); color: #333; }
+        h1 { color: var(--primary); margin-bottom: 20px; }
+        
+        .top-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .login-box { display: flex; gap: 10px; align-items: center; }
+        
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+        input[type="text"], input[type="password"] { padding: 9px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; }
+        input[type="text"] { width: 320px; }
+        
+        button { padding: 9px 16px; background-color: var(--primary); color: white; border: none; cursor: pointer; border-radius: 4px; font-weight: 600; transition: background 0.2s; }
+        button:hover { background-color: var(--primary-dark); }
+        .btn-danger { background-color: var(--danger); }
         .btn-danger:hover { background-color: #990000; }
-        .btn-success { background-color: #28a745; }
+        .btn-success { background-color: var(--success); }
         .btn-success:hover { background-color: #218838; }
-        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
-        th { background-color: #004080; color: white; }
-        tr:nth-child(even) { background-color: #f9f9f9; }
+        .btn-warning { background-color: var(--accent); color: white; }
+        .btn-warning:hover { background-color: #e07b00; }
+
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 10px; }
+        th, td { border-bottom: 1px solid var(--border); padding: 12px 15px; text-align: left; font-size: 14px; }
+        th { background-color: var(--primary); color: white; font-weight: 600; }
+        tr:hover { background-color: #f8fafc; }
+        
         .admin-only { display: none; }
-        .img-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
-        .form-container { background: white; padding: 20px; margin-bottom: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .form-grid input { width: 95%; padding: 6px; }
+        .img-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+        
+        .form-container { background: white; padding: 25px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 5px solid var(--primary); }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
+        .form-grid input { width: 100%; box-sizing: border-box; }
+        
+        .action-btns { display: flex; gap: 5px; }
+        .action-btns button { padding: 5px 10px; font-size: 12px; }
     </style>
 </head>
 <body>
 
-    <h1>Inventario Hardware Showroom</h1>
-
-    <!-- LOGIN ADMIN -->
-    <div style="margin-bottom: 20px; background: white; padding: 10px; display: inline-block; border-radius: 5px;">
-        <input type="text" id="adminUser" placeholder="Username Admin">
-        <input type="password" id="adminPass" placeholder="Password Admin">
-        <button onclick="attivaAdmin()">Attiva Modalità Admin</button>
+    <div class="top-bar">
+        <h1>Inventario Hardware Showroom</h1>
+        <!-- LOGIN ADMIN -->
+        <div class="login-box">
+            <input type="text" id="adminUser" placeholder="Username Admin" style="width: 150px;">
+            <input type="password" id="adminPass" placeholder="Password" style="width: 130px;">
+            <button onclick="attivaAdmin()">Login Admin</button>
+        </div>
     </div>
 
     <!-- BARRA DI RICERCA ED ESPORTAZIONE -->
@@ -43,9 +67,9 @@
         <button class="btn-success" onclick="esportaExcelSelezionati()">Esporta Selezionati in CSV</button>
     </div>
 
-    <!-- FORM INSERIMENTO / MODIFICA (VISIBILE SOLO ADMIN) -->
+    <!-- FORM INSERIMENTO / MODIFICA (NASCOSTO FINCHè NON ATTIVO O USATO) -->
     <div id="formModifica" class="form-container admin-only">
-        <h3 id="formTitle">Aggiungi / Modifica Dispositivo</h3>
+        <h3 id="formTitle" style="margin-top:0; color: var(--primary);">Aggiungi / Modifica Dispositivo</h3>
         <input type="hidden" id="editId">
         <input type="hidden" id="editFotoUrl">
         <div class="form-grid">
@@ -61,11 +85,11 @@
             <input type="text" id="inpDestinazione" placeholder="Destinazione">
             <input type="text" id="inpRda" placeholder="RDA / OdA">
         </div>
-        <div style="margin-top: 10px;">
-            <label>Carica Foto: </label>
+        <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+            <label style="font-weight: 600;">Carica Foto: </label>
             <input type="file" id="inpFileFoto">
         </div>
-        <div style="margin-top: 15px;">
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
             <button onclick="salvaDispositivo()">Salva Dispositivo</button>
             <button class="btn-danger" onclick="resetForm()">Annulla</button>
         </div>
@@ -75,8 +99,8 @@
     <table>
         <thead>
             <tr>
-                <th><input type="checkbox" id="selezionaTutti" onclick="toggleSelezionaTutti(this)"></th>
-                <th>Foto</th>
+                <th style="width: 40px;"><input type="checkbox" id="selezionaTutti" onclick="toggleSelezionaTutti(this)"></th>
+                <th style="width: 60px;">Foto</th>
                 <th>Cespite</th>
                 <th>Seriale</th>
                 <th>Modello</th>
@@ -85,11 +109,11 @@
                 <th>OS</th>
                 <th>Specifiche</th>
                 <th>Licenze Associate</th>
-                <th class="admin-only">Azioni</th>
+                <th class="admin-only" style="width: 140px;">Azioni</th>
             </tr>
         </thead>
         <tbody id="tabellaInventario">
-            <!-- I dati verranno caricati qui via JavaScript -->
+            <!-- I dati vengono caricati qui via JS -->
         </tbody>
     </table>
 
@@ -101,8 +125,10 @@
         const p = document.getElementById('adminPass').value;
         if(u === "Terminee" && p === "Eli0105!") {
             isAdmin = true;
-            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
-            alert("Modalità Admin attivata!");
+            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'table-cell');
+            // Gestione specifica per il blocco form container che usa block anziché table-cell
+            document.getElementById('formModifica').style.display = 'block';
+            alert("Modalità Admin attivata con successo!");
             cercaDispositivi();
         } else {
             alert("Credenziali errate!");
@@ -123,16 +149,18 @@
             let azioniHtml = '';
             if(isAdmin) {
                 azioniHtml = `
-                    <button onclick='modificaItem(${JSON.stringify(item)})'>Modifica</button>
-                    <button onclick='duplicaItem(${JSON.stringify(item)})' style="background-color: #ff8c00;">Duplica</button>
-                    <button class="btn-danger" onclick="eliminaItem(${item.id})">Elimina</button>
+                    <div class="action-btns">
+                        <button onclick='modificaItem(${JSON.stringify(item)})'>Modifica</button>
+                        <button onclick='duplicaItem(${JSON.stringify(item)})' class="btn-warning">Duplica</button>
+                        <button class="btn-danger" onclick="eliminaItem(${item.id})">Elimina</button>
+                    </div>
                 `;
             }
 
             let tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><input type="checkbox" class="row-checkbox" value="${item.id}"></td>
-                <td><img src="${item.foto_url || ''}" class="img-thumb" onerror="this.src=''"></td>
+                <td><img src="${item.foto_url || ''}" class="img-thumb" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'45\' height=\'45\'><rect width=\'100%\' height=\'100%\' fill=\'%23eee\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23aaa\' font-size=\'10\' font-family=\'sans-serif\'>No Foto</text></svg>'"></td>
                 <td>${item.cespite || ''}</td>
                 <td>${item.seriale || ''}</td>
                 <td><b>${item.modello || ''}</b></td>
@@ -161,12 +189,12 @@
         document.getElementById('inpDestinazione').value = item.destinazione || '';
         document.getElementById('inpRda').value = item.rda || '';
         document.getElementById('editFotoUrl').value = item.foto_url || '';
+        document.getElementById('formModifica').style.display = 'block';
         window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
-    // Funzione di clonazione rapida con ereditarietà della foto
     function duplicaItem(item) {
-        document.getElementById('editId').value = ''; // Vuoto così crea un nuovo record
+        document.getElementById('editId').value = ''; 
         document.getElementById('inpCespite').value = (item.cespite || '') + '_copia';
         document.getElementById('inpSeriale').value = '';
         document.getElementById('inpModello').value = item.modello || '';
@@ -178,9 +206,10 @@
         document.getElementById('inpSpecifiche').value = item.specifiche || '';
         document.getElementById('inpDestinazione').value = item.destinazione || '';
         document.getElementById('inpRda').value = item.rda || '';
-        document.getElementById('editFotoUrl').value = item.foto_url || ''; // Eredita la foto!
+        document.getElementById('editFotoUrl').value = item.foto_url || ''; 
+        document.getElementById('formModifica').style.display = 'block';
         window.scrollTo({top: 0, behavior: 'smooth'});
-        alert("Dispositivo duplicato nel form! Modifica il seriale/cespite e clicca Salva.");
+        alert("Dispositivo duplicato nel form! Modifica i campi necessari e clicca Salva.");
     }
 
     function resetForm() {
@@ -193,11 +222,9 @@
     async function salvaDispositivo() {
         let fotoUrl = document.getElementById('editFotoUrl').value;
         const fileInput = document.getElementById('inpFileFoto');
-
         const u = document.getElementById('adminUser').value;
         const p = document.getElementById('adminPass').value;
 
-        // Se è stato caricato un nuovo file foto, caricalo sul server
         if (fileInput.files.length > 0) {
             const formData = new FormData();
             formData.append("file", fileInput.files[0]);
@@ -239,7 +266,7 @@
         });
 
         if(res.ok) {
-            alert("Salvato con successo nel database cloud!");
+            alert("Dispositivo salvato con successo!");
             resetForm();
             cercaDispositivi();
         } else {
@@ -265,8 +292,7 @@
     }
 
     function toggleSelezionaTutti(source) {
-        checkboxes = document.querySelectorAll('.row-checkbox');
-        checkboxes.forEach(cb => cb.checked = source.checked);
+        document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = source.checked);
     }
 
     async function esportaExcelSelezionati() {
@@ -293,7 +319,6 @@
         }
     }
 
-    // Carica la tabella iniziale all'apertura
     window.onload = () => cercaDispositivi();
 </script>
 
