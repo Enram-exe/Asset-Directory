@@ -12,8 +12,7 @@ from psycopg2.extras import RealDictCursor
 app = FastAPI()
 
 # INCOLLA QUI LA TUA STRINGA DI CONNESSIONE DI SUPABASE
-DATABASE_URL=postgresql://"postgres:Mejoschiavidelladrogacheschiavidellostato1.@db.sbexplpbkgymvbumumju.supabase.co:5432/postgres"
-
+DATABASE_URL="postgresql://postgres:Mejoschiavidelladrogacheschiavidellostato1.@db.sbexplpbkgymvbumumju.supabase.co:5432/postgres"
 def get_db():
     return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
 
@@ -368,6 +367,6 @@ async def upload_foto(file: UploadFile = File(...), auth_user: Optional[str] = H
     if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
         raise HTTPException(status_code=401, detail="Non autorizzato")
     file_path = os.path.join(IMG_DIR, file.filename)
-    with open(file_path, "wb") as f:
-        f.write(await file.read())
+    with open(file_path, "wb") as buffer:
+        buffer.write(await file.read())
     return {"url": f"/immagini/{file.filename}"}
