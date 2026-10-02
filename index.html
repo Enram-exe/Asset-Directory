@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Hardware & Software Directory (Laurentina, Firenze, Chieti, Siracusa)</title>
+    <title>Hardware & Software Directory</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f4f7fc; color: #333; }
         .header-bar { background-color: #111827; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
@@ -10,8 +10,8 @@
         .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
         
         .search-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
-        .search-inputs { display: flex; gap: 15px; align-items: center; }
-        input[type="text"], input[type="password"] { padding: 10px 15px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; width: 100%; box-sizing: border-box; }
+        .search-inputs { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        input[type="text"], input[type="password"] { padding: 10px 15px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; width: 300px; box-sizing: border-box; }
         
         button { padding: 10px 20px; background-color: #2563eb; color: white; border: none; cursor: pointer; border-radius: 6px; font-weight: 600; transition: background 0.2s; }
         button:hover { background-color: #1d4ed8; }
@@ -20,11 +20,19 @@
         .btn-danger:hover { background-color: #b91c1c; }
         .btn-warning { background-color: #d97706; color: white; }
         .btn-warning:hover { background-color: #b45309; }
+        .btn-success { background-color: #15803d; }
+        .btn-success:hover { background-color: #166534; }
 
-        /* CARD STYLE (Il layout originale che amavi) */
-        .card { background: white; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); margin-bottom: 20px; display: flex; overflow: hidden; border: 1px solid #e5e7eb; transition: transform 0.2s; }
+        /* BANNER LICENZE NON ASSEGNATE */
+        .licenses-banner { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: white; padding: 20px 25px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .licenses-banner h3 { margin: 0 0 5px 0; font-size: 18px; }
+        .licenses-banner p { margin: 0; font-size: 13px; color: #c7d2fe; }
+
+        /* CARD STYLE */
+        .card { background: white; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); margin-bottom: 20px; display: flex; overflow: hidden; border: 1px solid #e5e7eb; transition: transform 0.2s; position: relative; }
         .card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
-        .card-img-box { width: 220px; min-height: 180px; background: #f9fafb; display: flex; align-items: center; justify-content: center; border-right: 1px solid #e5e7eb; padding: 15px; }
+        .card-select { position: absolute; top: 15px; left: 15px; z-index: 10; width: 18px; height: 18px; cursor: pointer; }
+        .card-img-box { width: 220px; min-height: 180px; background: #f9fafb; display: flex; align-items: center; justify-content: center; border-right: 1px solid #e5e7eb; padding: 15px 15px 15px 35px; }
         .card-img { max-width: 100%; max-height: 160px; object-fit: contain; border-radius: 6px; }
         .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
         
@@ -40,6 +48,16 @@
         .admin-panel { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 25px; border-left: 6px solid #2563eb; display: none; }
         .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
         .admin-controls { display: none; gap: 8px; margin-top: 12px; }
+
+        /* PAGINAZIONE E AZIONI MULTIPLE */
+        .action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .pagination { display: flex; gap: 5px; align-items: center; }
+        .pagination button { padding: 6px 12px; font-size: 13px; background-color: #e5e7eb; color: #374151; }
+        .pagination button.active { background-color: #2563eb; color: white; }
+
+        /* MODALE LICENZE GLOBALI */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 800px; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
     </style>
 </head>
 <body>
@@ -47,23 +65,43 @@
     <!-- BARRA SUPERIORE -->
     <div class="header-bar">
         <div class="header-title">
-            <span style="color: #ef4444; font-size: 22px;">✦</span> Hardware & Software Directory (Laurentina, Firenze, Chieti, Siracusa)
+            <span style="color: #ef4444; font-size: 22px;">✦</span> Hardware & Software Directory
         </div>
         <div style="display: flex; gap: 10px; align-items: center;" id="loginArea">
-            <input type="text" id="adminUser" placeholder="Username" style="width: 130px; padding: 6px 10px;">
-            <input type="password" id="adminPass" placeholder="Password" style="width: 120px; padding: 6px 10px;">
+            <input type="text" id="adminUser" placeholder="Username Admin" style="width: 130px; padding: 8px 10px;">
+            <input type="password" id="adminPass" placeholder="Password Admin" style="width: 120px; padding: 8px 10px;">
             <button class="btn-admin" onclick="attivaAdmin()">Login Gestione (Admin)</button>
         </div>
     </div>
 
     <div class="container">
 
+        <!-- BANNER LICENZE NON ASSEGNATE -->
+        <div class="licenses-banner">
+            <div>
+                <h3>Licenze non assegnate</h3>
+                <p>Piattaforme, gateway e bundle software slegati da singoli apparati fisici.</p>
+            </div>
+            <button class="btn-success" onclick="apriLicenzeGlobali()">Visualizza Licenze non assegnate</button>
+        </div>
+
         <!-- RICERCA -->
         <div class="search-container">
             <h3 style="margin-top: 0; color: #111827;">Ricerca Asset Hardware & Licenze</h3>
             <div class="search-inputs">
-                <input type="text" id="searchInput" placeholder="Cerca per Cespite, Seriale, Modello, Sede o Assegnatario..." onkeyup="cercaDispositivi()">
+                <input type="text" id="searchInput" placeholder="Cerca per Cespite, Seriale, Modello, Sede..." onkeyup="cercaDispositivi()">
                 <button onclick="cercaDispositivi()">Cerca</button>
+            </div>
+        </div>
+
+        <!-- BARRA AZIONI MULTIPLE E PAGINAZIONE -->
+        <div class="action-bar">
+            <div>
+                <button class="btn-success" onclick="esportaExcelSelezionati()">Esporta Selezionati in CSV</button>
+                <span id="selectedCount" style="margin-left: 10px; font-size: 13px; color: #6b7280;">Nessun elemento selezionato</span>
+            </div>
+            <div class="pagination" id="paginationControls">
+                <!-- Paginazione dinamica via JS -->
             </div>
         </div>
 
@@ -73,17 +111,17 @@
             <input type="hidden" id="editId">
             <input type="hidden" id="editFotoUrl">
             <div class="form-grid">
-                <input type="text" id="inpCespite" placeholder="Cespite / CAPEX">
-                <input type="text" id="inpSeriale" placeholder="Seriale">
-                <input type="text" id="inpModello" placeholder="Modello">
-                <input type="text" id="inpUbicazione" placeholder="Ubicazione (Sede)">
-                <input type="text" id="inpUltimaRilevazione" placeholder="Ultima Rilevazione (es. 01/10/2026)">
-                <input type="text" id="inpUtente" placeholder="Utente / Assegnatario">
-                <input type="text" id="inpPassword" placeholder="Password">
-                <input type="text" id="inpOs" placeholder="OS (es. Win 11)">
-                <input type="text" id="inpSpecifiche" placeholder="Specifiche tecniche">
-                <input type="text" id="inpDestinazione" placeholder="Destinazione">
-                <input type="text" id="inpRda" placeholder="RDA & OdA">
+                <input type="text" id="inpCespite" placeholder="Cespite / CAPEX" style="width:100%;">
+                <input type="text" id="inpSeriale" placeholder="Seriale" style="width:100%;">
+                <input type="text" id="inpModello" placeholder="Modello" style="width:100%;">
+                <input type="text" id="inpUbicazione" placeholder="Ubicazione (Sede)" style="width:100%;">
+                <input type="text" id="inpUltimaRilevazione" placeholder="Ultima Rilevazione (es. 01/10/2026)" style="width:100%;">
+                <input type="text" id="inpUtente" placeholder="Utente / Assegnatario" style="width:100%;">
+                <input type="text" id="inpPassword" placeholder="Password" style="width:100%;">
+                <input type="text" id="inpOs" placeholder="OS (es. Win 11)" style="width:100%;">
+                <input type="text" id="inpSpecifiche" placeholder="Specifiche tecniche" style="width:100%;">
+                <input type="text" id="inpDestinazione" placeholder="Destinazione" style="width:100%;">
+                <input type="text" id="inpRda" placeholder="RDA & OdA" style="width:100%;">
             </div>
             <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
                 <label style="font-weight: 600; font-size: 14px;">Carica Foto: </label>
@@ -102,8 +140,23 @@
 
     </div>
 
+    <!-- MODALE LICENZE GLOBALI -->
+    <div id="modalLicenze" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #111827; margin-top: 0;">Licenze e Piattaforme Globali / Non Assegnate</h2>
+            <div id="contenutoLicenzeGlobali">Caricamento...</div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="btn-danger" onclick="chiudiLicenzeGlobali()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
 <script>
     let isAdmin = false;
+    let tuttiDati = [];
+    let paginaCorrente = 1;
+    let elementiPerPagina = 10;
+    let mostraTuttoAttivo = false;
 
     function attivaAdmin() {
         const u = document.getElementById('adminUser').value;
@@ -112,7 +165,7 @@
             isAdmin = true;
             document.querySelectorAll('.admin-controls').forEach(el => el.style.display = 'flex');
             document.getElementById('formModifica').style.display = 'block';
-            document.getElementById('loginArea').innerHTML = '<span style="color: #10b981; font-weight: 600;">✓ Admin Attivo</span>';
+            document.getElementById('loginArea').innerHTML = '<span style="color: #10b981; font-weight: 600; background: white; padding: 6px 12px; border-radius: 6px;">✓ Admin Attivo</span>';
             cercaDispositivi();
         } else {
             alert("Credenziali errate!");
@@ -122,17 +175,29 @@
     async function cercaDispositivi() {
         const testo = document.getElementById('searchInput').value;
         const res = await fetch(`/cerca?testo=${encodeURIComponent(testo)}`);
-        const dati = await res.json();
-        
+        tuttiDati = await res.json();
+        paginaCorrente = 1;
+        renderizzaTabella();
+    }
+
+    function renderizzaTabella() {
         const container = document.getElementById('listaDispositivi');
         container.innerHTML = '';
 
-        if(dati.length === 0) {
+        if(tuttiDati.length === 0) {
             container.innerHTML = '<p style="text-align:center; color: #6b7280; padding: 40px;">Nessun dispositivo trovato.</p>';
+            document.getElementById('paginationControls').innerHTML = '';
             return;
         }
 
-        dati.forEach(item => {
+        let datiVisualizzati = tuttiDati;
+        if (!mostraTuttoAttivo) {
+            const inizio = (paginaCorrente - 1) * elementiPerPagina;
+            const fine = inizio + elementiPerPagina;
+            datiVisualizzati = tuttiDati.slice(inizio, fine);
+        }
+
+        datiVisualizzati.forEach(item => {
             let licenzeHtml = item.licenze.length > 0 ? item.licenze.map(l => `<div>🔑 <b>${l.nome_software}</b> (${l.account})</div>`).join('') : '<span style="color:#9ca3af;">Nessuna licenza associata</span>';
             
             let adminBtns = '';
@@ -149,6 +214,7 @@
             let card = document.createElement('div');
             card.className = 'card';
             card.innerHTML = `
+                <input type="checkbox" class="row-checkbox card-select" value="${item.id}" onchange="aggiornaContatoreSelezionati()">
                 <div class="card-img-box">
                     <img src="${item.foto_url || ''}" class="card-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'120\'><rect width=\'100%\' height=\'100%\' fill=\'%23f3f4f6\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%239ca3af\' font-size=\'13\' font-family=\'sans-serif\'>Nessuna foto</text></svg>'">
                 </div>
@@ -179,6 +245,93 @@
             `;
             container.appendChild(card);
         });
+
+        renderizzaPaginazione();
+    }
+
+    function renderizzaPaginazione() {
+        const pagContainer = document.getElementById('paginationControls');
+        pagContainer.innerHTML = '';
+
+        const totalePagine = Math.ceil(tuttiDati.length / elementiPerPagina);
+        if (totalePagine <= 1 && !mostraTuttoAttivo) return;
+
+        let html = '';
+        for (let i = 1; i <= totalePagine; i++) {
+            html += `<button class="${paginaCorrente === i && !mostraTuttoAttivo ? 'active' : ''}" onclick="cambiaPagina(${i})">${i}</button>`;
+        }
+        html += `<button class="${mostraTuttoAttivo ? 'active' : ''}" onclick="toggleMostraTutto()">Mostra tutto (${tuttiDati.length})</button>`;
+        pagContainer.innerHTML = html;
+    }
+
+    function cambiaPagina(p) {
+        mostraTuttoAttivo = false;
+        paginaCorrente = p;
+        renderizzaTabella();
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function toggleMostraTutto() {
+        mostraTuttoAttivo = !mostraTuttoAttivo;
+        renderizzaTabella();
+    }
+
+    function aggiornaContatoreSelezionati() {
+        const count = document.querySelectorAll('.row-checkbox:checked').length;
+        document.getElementById('selectedCount').innerText = count === 0 ? "Nessun elemento selezionato" : `${count} elementi selezionati`;
+    }
+
+    async function apriLicenzeGlobali() {
+        document.getElementById('modalLicenze').style.display = 'flex';
+        const res = await fetch('/piattaforme_globali');
+        const licenze = await res.json();
+        
+        let html = '<table style="width:100%; border-collapse: collapse; font-size: 14px;">';
+        html += '<tr style="background:#f3f4f6; text-align:left;"><th style="padding:10px;">Software</th><th style="padding:10px;">Tipologia</th><th style="padding:10px;">Account</th><th style="padding:10px;">Password</th><th style="padding:10px;">Note / Fonte</th></tr>';
+        licenze.forEach(l => {
+            html += `<tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding:10px;"><b>${l.nome_software}</b></td>
+                <td style="padding:10px;">${l.tipologia}</td>
+                <td style="padding:10px;">${l.account}</td>
+                <td style="padding:10px;">${l.password || '-'}</td>
+                <td style="padding:10px;">${l.note} (${l.fonte})</td>
+            </tr>`;
+        });
+        html += '</table>';
+        document.getElementById('contenutoLicenzeGlobali').innerHTML = html;
+    }
+
+    function chiudiLicenzeGlobali() {
+        document.getElementById('modalLicenze').style.display = 'none';
+    }
+
+    async function esportaExcelSelezionati() {
+        const checkboxes = document.querySelectorAll('.row-checkbox:checked');
+        let ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+        if (ids.length === 0) {
+            alert("Seleziona almeno un dispositivo spuntando la casella sulla card prima di esportare!");
+            return;
+        }
+
+        const res = await fetch('/esporta_excel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids: ids })
+        });
+
+        if(res.ok) {
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "inventario_selezionato.csv";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        } else {
+            alert("Errore durante l'esportazione.");
+        }
     }
 
     function modificaItem(item) {
