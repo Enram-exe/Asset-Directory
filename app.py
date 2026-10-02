@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
 import sqlite3
+import pandas as pd
 
 app = FastAPI()
 
@@ -144,6 +145,9 @@ LICENZE_INIZIALI = [
     {"seriale_macchina": "GLOBALE", "nome_software": "Microsoft Office Professional Plus", "tipologia": "Produttività", "tipo_licenza": "Licenza Globale Showroom", "modello_macchina": "Varie Postazioni Showroom", "locazione": "Showroom", "account": "Showroom Admin", "password": "Office2025!", "note": "Pacchetto Office condiviso Showroom", "fonte": "OdA 8000308445"}
 ]
 
+class ExportIdsModel(BaseModel):
+    ids: List[int]
+
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -204,19 +208,6 @@ class AssetModel(BaseModel):
     rda: Optional[str] = ""
     foto_url: Optional[str] = ""
 
-class LicenzaModel(BaseModel):
-    id: Optional[int] = None
-    seriale_macchina: str
-    nome_software: str
-    tipologia: Optional[str] = ""
-    tipo_licenza: Optional[str] = ""
-    modello_macchina: Optional[str] = ""
-    locazione: Optional[str] = ""
-    account: Optional[str] = ""
-    password: Optional[str] = ""
-    note: Optional[str] = ""
-    fonte: Optional[str] = ""
-
 @app.get("/")
 def home():
     if os.path.exists("index.html"):
@@ -241,6 +232,31 @@ def cerca(testo: str = ""):
         
     conn.close()
     return res
+
+@app.get("/piattaforme_globali")
+def piattaforme_globali():
+    conn = get_db()
+    c = conn.cursor()
+    rows = c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = 'GLOBALE'").fetchall()
+    res = [dict(r) for r in rows]
+    conn.close()
+    return res
+
+@app.post("/esporta_excel")
+def esporta_excel(data: ExportIdsModel):
+    conn = get_db()
+    c = conn.cursor()
+    if not data.ids:
+        rows = c.execute("SELECT * FROM inventario ORDER BY id ASC").fetchall()
+    else:
+        placeholders = ','.join(['?'] * len(data.ids))
+        rows = c.execute(f"SELECT * FROM inventario WHERE id IN ({placeholders}) ORDER BY id ASC", data.ids).fetchall()
+    conn.close()
+    
+    lista_dati = [{"ID": r["id"], "Cespite": r["cespite"], "Seriale": r["seriale"], "Modello": r["modello"], "Ubicazione": r["ubicazione"], "Utente": r["utente"], "OS": r["os"], "Specifiche": r["specifiche"]} for r in rows]
+    df = pd.DataFrame(lista_dati)
+    csv_data = df.to_csv(index=False, sep=';', encoding='utf-8-sig')
+    return Response(content=csv_data, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=inventario_selezionato.csv"})
 
 @app.post("/salva")
 def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
