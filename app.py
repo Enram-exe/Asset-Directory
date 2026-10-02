@@ -12,7 +12,7 @@ from psycopg2.extras import RealDictCursor
 app = FastAPI()
 
 # INCOLLA QUI LA TUA STRINGA DI CONNESSIONE DI SUPABASE
-DATABASE_URL="postgresql://postgres:Mejoschiavidelladrogacheschiavidellostato1.@db.sbexplpbkgymvbumumju.supabase.co:5432/postgres"
+DATABASE_URL="postgresql://postgres:Mejoschiavidelladrogacheschiavidellostato1.@db.sbexplpbkgymvbumumju.supabase.co:6543/postgres"
 def get_db():
     return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
 
