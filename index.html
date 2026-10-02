@@ -2,120 +2,105 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Inventario Hardware Showroom</title>
+    <title>Hardware & Software Directory (Laurentina, Firenze, Chieti, Siracusa)</title>
     <style>
-        :root {
-            --primary: #004080;
-            --primary-dark: #002b55;
-            --accent: #ff8c00;
-            --danger: #cc0000;
-            --success: #28a745;
-            --bg-light: #f4f6f9;
-            --border: #ddd;
-        }
-        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; background-color: var(--bg-light); color: #333; }
-        h1 { color: var(--primary); margin-bottom: 20px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f4f7fc; color: #333; }
+        .header-bar { background-color: #111827; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header-title { display: flex; align-items: center; gap: 15px; font-size: 18px; font-weight: 600; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
         
-        .top-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        .login-box { display: flex; gap: 10px; align-items: center; }
+        .search-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .search-inputs { display: flex; gap: 15px; align-items: center; }
+        input[type="text"], input[type="password"] { padding: 10px 15px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; width: 100%; box-sizing: border-box; }
         
-        .search-box { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
-        input[type="text"], input[type="password"] { padding: 9px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; }
-        input[type="text"] { width: 320px; }
-        
-        button { padding: 9px 16px; background-color: var(--primary); color: white; border: none; cursor: pointer; border-radius: 4px; font-weight: 600; transition: background 0.2s; }
-        button:hover { background-color: var(--primary-dark); }
-        .btn-danger { background-color: var(--danger); }
-        .btn-danger:hover { background-color: #990000; }
-        .btn-success { background-color: var(--success); }
-        .btn-success:hover { background-color: #218838; }
-        .btn-warning { background-color: var(--accent); color: white; }
-        .btn-warning:hover { background-color: #e07b00; }
+        button { padding: 10px 20px; background-color: #2563eb; color: white; border: none; cursor: pointer; border-radius: 6px; font-weight: 600; transition: background 0.2s; }
+        button:hover { background-color: #1d4ed8; }
+        .btn-admin { background-color: #2563eb; font-size: 13px; padding: 8px 14px; border-radius: 6px; }
+        .btn-danger { background-color: #dc2626; }
+        .btn-danger:hover { background-color: #b91c1c; }
+        .btn-warning { background-color: #d97706; color: white; }
+        .btn-warning:hover { background-color: #b45309; }
 
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 10px; }
-        th, td { border-bottom: 1px solid var(--border); padding: 12px 15px; text-align: left; font-size: 14px; }
-        th { background-color: var(--primary); color: white; font-weight: 600; }
-        tr:hover { background-color: #f8fafc; }
+        /* CARD STYLE (Il layout originale che amavi) */
+        .card { background: white; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); margin-bottom: 20px; display: flex; overflow: hidden; border: 1px solid #e5e7eb; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
+        .card-img-box { width: 220px; min-height: 180px; background: #f9fafb; display: flex; align-items: center; justify-content: center; border-right: 1px solid #e5e7eb; padding: 15px; }
+        .card-img { max-width: 100%; max-height: 160px; object-fit: contain; border-radius: 6px; }
+        .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
         
-        .admin-only { display: none; }
-        .img-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+        .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .badge-sede { background-color: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+        .badge-data { background-color: #f0fdf4; color: #15803d; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
         
-        .form-container { background: white; padding: 25px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 5px solid var(--primary); }
+        .card-title { font-size: 20px; font-weight: 700; color: #1f2937; margin: 0 0 12px 0; }
+        .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13px; color: #4b5563; margin-bottom: 12px; }
+        .card-footer-specs { background-color: #f9fafb; padding: 10px 15px; border-radius: 6px; font-size: 13px; color: #374151; border: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; }
+
+        /* ADMIN PANEL / FORM */
+        .admin-panel { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 25px; border-left: 6px solid #2563eb; display: none; }
         .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
-        .form-grid input { width: 100%; box-sizing: border-box; }
-        
-        .action-btns { display: flex; gap: 5px; }
-        .action-btns button { padding: 5px 10px; font-size: 12px; }
+        .admin-controls { display: none; gap: 8px; margin-top: 12px; }
     </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <h1>Inventario Hardware Showroom</h1>
-        <!-- LOGIN ADMIN -->
-        <div class="login-box">
-            <input type="text" id="adminUser" placeholder="Username Admin" style="width: 150px;">
-            <input type="password" id="adminPass" placeholder="Password" style="width: 130px;">
-            <button onclick="attivaAdmin()">Login Admin</button>
+    <!-- BARRA SUPERIORE -->
+    <div class="header-bar">
+        <div class="header-title">
+            <span style="color: #ef4444; font-size: 22px;">✦</span> Hardware & Software Directory (Laurentina, Firenze, Chieti, Siracusa)
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;" id="loginArea">
+            <input type="text" id="adminUser" placeholder="Username" style="width: 130px; padding: 6px 10px;">
+            <input type="password" id="adminPass" placeholder="Password" style="width: 120px; padding: 6px 10px;">
+            <button class="btn-admin" onclick="attivaAdmin()">Login Gestione (Admin)</button>
         </div>
     </div>
 
-    <!-- BARRA DI RICERCA ED ESPORTAZIONE -->
-    <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Cerca per cespite, seriale, modello..." onkeyup="cercaDispositivi()">
-        <button onclick="cercaDispositivi()">Cerca</button>
-        <button class="btn-success" onclick="esportaExcelSelezionati()">Esporta Selezionati in CSV</button>
-    </div>
+    <div class="container">
 
-    <!-- FORM INSERIMENTO / MODIFICA (NASCOSTO FINCHè NON ATTIVO O USATO) -->
-    <div id="formModifica" class="form-container admin-only">
-        <h3 id="formTitle" style="margin-top:0; color: var(--primary);">Aggiungi / Modifica Dispositivo</h3>
-        <input type="hidden" id="editId">
-        <input type="hidden" id="editFotoUrl">
-        <div class="form-grid">
-            <input type="text" id="inpCespite" placeholder="Cespite">
-            <input type="text" id="inpSeriale" placeholder="Seriale">
-            <input type="text" id="inpModello" placeholder="Modello">
-            <input type="text" id="inpUbicazione" placeholder="Ubicazione">
-            <input type="text" id="inpUltimaRilevazione" placeholder="Ultima Rilevazione">
-            <input type="text" id="inpUtente" placeholder="Utente">
-            <input type="text" id="inpPassword" placeholder="Password">
-            <input type="text" id="inpOs" placeholder="OS">
-            <input type="text" id="inpSpecifiche" placeholder="Specifiche">
-            <input type="text" id="inpDestinazione" placeholder="Destinazione">
-            <input type="text" id="inpRda" placeholder="RDA / OdA">
+        <!-- RICERCA -->
+        <div class="search-container">
+            <h3 style="margin-top: 0; color: #111827;">Ricerca Asset Hardware & Licenze</h3>
+            <div class="search-inputs">
+                <input type="text" id="searchInput" placeholder="Cerca per Cespite, Seriale, Modello, Sede o Assegnatario..." onkeyup="cercaDispositivi()">
+                <button onclick="cercaDispositivi()">Cerca</button>
+            </div>
         </div>
-        <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
-            <label style="font-weight: 600;">Carica Foto: </label>
-            <input type="file" id="inpFileFoto">
-        </div>
-        <div style="margin-top: 20px; display: flex; gap: 10px;">
-            <button onclick="salvaDispositivo()">Salva Dispositivo</button>
-            <button class="btn-danger" onclick="resetForm()">Annulla</button>
-        </div>
-    </div>
 
-    <!-- TABELLA DISPOSITIVI -->
-    <table>
-        <thead>
-            <tr>
-                <th style="width: 40px;"><input type="checkbox" id="selezionaTutti" onclick="toggleSelezionaTutti(this)"></th>
-                <th style="width: 60px;">Foto</th>
-                <th>Cespite</th>
-                <th>Seriale</th>
-                <th>Modello</th>
-                <th>Ubicazione</th>
-                <th>Utente</th>
-                <th>OS</th>
-                <th>Specifiche</th>
-                <th>Licenze Associate</th>
-                <th class="admin-only" style="width: 140px;">Azioni</th>
-            </tr>
-        </thead>
-        <tbody id="tabellaInventario">
-            <!-- I dati vengono caricati qui via JS -->
-        </tbody>
-    </table>
+        <!-- FORM ADMIN INSERIMENTO / MODIFICA -->
+        <div id="formModifica" class="admin-panel">
+            <h3 id="formTitle" style="margin-top:0; color: #2563eb;">Aggiungi / Modifica Dispositivo</h3>
+            <input type="hidden" id="editId">
+            <input type="hidden" id="editFotoUrl">
+            <div class="form-grid">
+                <input type="text" id="inpCespite" placeholder="Cespite / CAPEX">
+                <input type="text" id="inpSeriale" placeholder="Seriale">
+                <input type="text" id="inpModello" placeholder="Modello">
+                <input type="text" id="inpUbicazione" placeholder="Ubicazione (Sede)">
+                <input type="text" id="inpUltimaRilevazione" placeholder="Ultima Rilevazione (es. 01/10/2026)">
+                <input type="text" id="inpUtente" placeholder="Utente / Assegnatario">
+                <input type="text" id="inpPassword" placeholder="Password">
+                <input type="text" id="inpOs" placeholder="OS (es. Win 11)">
+                <input type="text" id="inpSpecifiche" placeholder="Specifiche tecniche">
+                <input type="text" id="inpDestinazione" placeholder="Destinazione">
+                <input type="text" id="inpRda" placeholder="RDA & OdA">
+            </div>
+            <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+                <label style="font-weight: 600; font-size: 14px;">Carica Foto: </label>
+                <input type="file" id="inpFileFoto">
+            </div>
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button onclick="salvaDispositivo()">Salva nel Database</button>
+                <button class="btn-danger" onclick="resetForm()">Annulla</button>
+            </div>
+        </div>
+
+        <!-- LISTA CARD DEI DISPOSITIVI -->
+        <div id="listaDispositivi">
+            <!-- I dati verranno iniettati qui -->
+        </div>
+
+    </div>
 
 <script>
     let isAdmin = false;
@@ -125,10 +110,9 @@
         const p = document.getElementById('adminPass').value;
         if(u === "Terminee" && p === "Eli0105!") {
             isAdmin = true;
-            document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'table-cell');
-            // Gestione specifica per il blocco form container che usa block anziché table-cell
+            document.querySelectorAll('.admin-controls').forEach(el => el.style.display = 'flex');
             document.getElementById('formModifica').style.display = 'block';
-            alert("Modalità Admin attivata con successo!");
+            document.getElementById('loginArea').innerHTML = '<span style="color: #10b981; font-weight: 600;">✓ Admin Attivo</span>';
             cercaDispositivi();
         } else {
             alert("Credenziali errate!");
@@ -140,16 +124,21 @@
         const res = await fetch(`/cerca?testo=${encodeURIComponent(testo)}`);
         const dati = await res.json();
         
-        const tbody = document.getElementById('tabellaInventario');
-        tbody.innerHTML = '';
+        const container = document.getElementById('listaDispositivi');
+        container.innerHTML = '';
+
+        if(dati.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color: #6b7280; padding: 40px;">Nessun dispositivo trovato.</p>';
+            return;
+        }
 
         dati.forEach(item => {
-            let licenzeHtml = item.licenze.map(l => `<small><b>${l.nome_software}</b> (${l.account})</small>`).join('<br>');
+            let licenzeHtml = item.licenze.length > 0 ? item.licenze.map(l => `<div>🔑 <b>${l.nome_software}</b> (${l.account})</div>`).join('') : '<span style="color:#9ca3af;">Nessuna licenza associata</span>';
             
-            let azioniHtml = '';
+            let adminBtns = '';
             if(isAdmin) {
-                azioniHtml = `
-                    <div class="action-btns">
+                adminBtns = `
+                    <div class="admin-controls" style="display: flex;">
                         <button onclick='modificaItem(${JSON.stringify(item)})'>Modifica</button>
                         <button onclick='duplicaItem(${JSON.stringify(item)})' class="btn-warning">Duplica</button>
                         <button class="btn-danger" onclick="eliminaItem(${item.id})">Elimina</button>
@@ -157,21 +146,38 @@
                 `;
             }
 
-            let tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><input type="checkbox" class="row-checkbox" value="${item.id}"></td>
-                <td><img src="${item.foto_url || ''}" class="img-thumb" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'45\' height=\'45\'><rect width=\'100%\' height=\'100%\' fill=\'%23eee\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23aaa\' font-size=\'10\' font-family=\'sans-serif\'>No Foto</text></svg>'"></td>
-                <td>${item.cespite || ''}</td>
-                <td>${item.seriale || ''}</td>
-                <td><b>${item.modello || ''}</b></td>
-                <td>${item.ubicazione || ''}</td>
-                <td>${item.utente || ''}</td>
-                <td>${item.os || ''}</td>
-                <td>${item.specifiche || ''}</td>
-                <td>${licenzeHtml}</td>
-                <td class="admin-only" style="display: ${isAdmin ? 'table-cell' : 'none'};">${azioniHtml}</td>
+            let card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-img-box">
+                    <img src="${item.foto_url || ''}" class="card-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'120\'><rect width=\'100%\' height=\'100%\' fill=\'%23f3f4f6\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%239ca3af\' font-size=\'13\' font-family=\'sans-serif\'>Nessuna foto</text></svg>'">
+                </div>
+                <div class="card-body">
+                    <div>
+                        <div class="card-header-row">
+                            <span class="badge-sede">${item.ubicazione || 'Sede non specificata'}</span>
+                            <span class="badge-data">Rilevato il: ${item.ultima_rilevazione || 'N/D'}</span>
+                        </div>
+                        <h2 class="card-title">${item.modello || 'Modello non specificato'}</h2>
+                        <div class="card-grid">
+                            <div><b>Cespite:</b> ${item.cespite || '-'}</div>
+                            <div><b>Seriale:</b> ${item.seriale || '-'}</div>
+                            <div><b>Utente:</b> ${item.utente || '-'}</div>
+                            <div><b>SO:</b> ${item.os || '-'}</div>
+                            <div><b>Destinazione:</b> ${item.destinazione || '-'}</div>
+                            <div><b>RDA & OdA:</b> ${item.rda || '-'}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card-footer-specs">
+                            <div><b>Specifiche:</b> ${item.specifiche || 'N/D'}</div>
+                            <div style="font-size: 12px; color: #0369a1;">${licenzeHtml}</div>
+                        </div>
+                        ${adminBtns}
+                    </div>
+                </div>
             `;
-            tbody.appendChild(tr);
+            container.appendChild(card);
         });
     }
 
@@ -209,13 +215,13 @@
         document.getElementById('editFotoUrl').value = item.foto_url || ''; 
         document.getElementById('formModifica').style.display = 'block';
         window.scrollTo({top: 0, behavior: 'smooth'});
-        alert("Dispositivo duplicato nel form! Modifica i campi necessari e clicca Salva.");
+        alert("Dispositivo duplicato nel form! Modifica i dati e clicca Salva.");
     }
 
     function resetForm() {
         document.getElementById('editId').value = '';
         document.getElementById('editFotoUrl').value = '';
-        document.querySelectorAll('.form-container input[type="text"]').forEach(input => input.value = '');
+        document.querySelectorAll('.admin-panel input[type="text"]').forEach(input => input.value = '');
         document.getElementById('inpFileFoto').value = '';
     }
 
@@ -266,7 +272,7 @@
         });
 
         if(res.ok) {
-            alert("Dispositivo salvato con successo!");
+            alert("Salvato permanentemente nel database!");
             resetForm();
             cercaDispositivi();
         } else {
@@ -275,7 +281,7 @@
     }
 
     async function eliminaItem(id) {
-        if(!confirm("Sei sicuro di voler eliminare questo dispositivo?")) return;
+        if(!confirm("Vuoi davvero eliminare questo dispositivo?")) return;
         const u = document.getElementById('adminUser').value;
         const p = document.getElementById('adminPass').value;
 
@@ -288,34 +294,6 @@
             cercaDispositivi();
         } else {
             alert("Errore durante l'eliminazione.");
-        }
-    }
-
-    function toggleSelezionaTutti(source) {
-        document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = source.checked);
-    }
-
-    async function esportaExcelSelezionati() {
-        const checkboxes = document.querySelectorAll('.row-checkbox:checked');
-        let ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
-
-        const res = await fetch('/esporta_excel', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ids: ids })
-        });
-
-        if(res.ok) {
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = "inventario_selezionato.csv";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-        } else {
-            alert("Errore durante l'esportazione.");
         }
     }
 
