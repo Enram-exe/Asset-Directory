@@ -1,6 +1,8 @@
 import os
 import io
 import csv
+import shutil
+from datetime import datetime
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
 from fastapi.responses import Response, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -153,7 +155,19 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
+def backup_db():
+    # copia di sicurezza del database a ogni avvio (ne tiene le ultime 10)
+    if not os.path.exists(DB_PATH):
+        return
+    os.makedirs("backup", exist_ok=True)
+    nome = datetime.now().strftime("inventario_%Y%m%d_%H%M%S.db")
+    shutil.copy2(DB_PATH, os.path.join("backup", nome))
+    vecchi = sorted(f for f in os.listdir("backup") if f.startswith("inventario_") and f.endswith(".db"))
+    for f in vecchi[:-10]:
+        os.remove(os.path.join("backup", f))
+
 def init_db():
+    backup_db()
     conn = get_db()
     c = conn.cursor()
     c.execute("""
@@ -172,14 +186,20 @@ def init_db():
     """)
     conn.commit()
 
-    c.execute("SELECT COUNT(*) FROM licenze")
-    if c.fetchone()[0] == 0:
-        for d in LICENZE_INIZIALI:
+    # Licenze iniziali (comprese quelle GLOBALE = "non assegnate"):
+    # aggiunte una per una solo se mancano, cosi' non spariscono mai
+    # anche se la tabella licenze contiene gia' altri record.
+    for d in LICENZE_INIZIALI:
+        esiste = c.execute(
+            "SELECT 1 FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(?)) AND TRIM(UPPER(nome_software)) = TRIM(UPPER(?))",
+            (d["seriale_macchina"], d["nome_software"])
+        ).fetchone()
+        if not esiste:
             c.execute("""
                 INSERT INTO licenze (seriale_macchina, nome_software, tipologia, tipo_licenza, modello_macchina, locazione, account, password, note, fonte)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (d["seriale_macchina"], d["nome_software"], d["tipologia"], d["tipo_licenza"], d["modello_macchina"], d["locazione"], d["account"], d["password"], d["note"], d["fonte"]))
-        conn.commit()
+    conn.commit()
 
     c.execute("SELECT COUNT(*) FROM inventario")
     if c.fetchone()[0] == 0:
