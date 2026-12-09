@@ -181,20 +181,43 @@
     let paginaCorrente = 1;
     let elementiPerPagina = 10;
     let mostraTuttoAttivo = false;
-    let activeUser = "";
-    let activePass = "";
+    let authToken = sessionStorage.getItem('authToken') || "";
     let selezionati = new Set();
+
+    // protegge dai caratteri speciali nei dati (evita che un testo diventi codice)
+    function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    // fetch che aggiunge da solo il token admin, se c'e'
+    function apiFetch(url, opts = {}) {
+        opts.headers = Object.assign({}, opts.headers || {});
+        if (authToken) opts.headers['Authorization'] = 'Bearer ' + authToken;
+        return fetch(url, opts);
+    }
+
+    function impostaAdmin(attivo) {
+        isAdmin = attivo;
+        const area = document.getElementById('loginArea');
+        if (attivo) {
+            area.innerHTML = '<span style="color: #10b981; font-weight: 600; background: rgba(255,255,255,0.1); padding: 8px 14px; border-radius: 6px;">✓ Admin Attivo</span> <button class="btn-danger" style="margin-left:8px; padding:6px 12px; font-size:12px;" onclick="apriLoginModal()">Logout</button>';
+            document.getElementById('formModifica').style.display = 'block';
+        } else {
+            area.innerHTML = '<button class="btn-admin" onclick="apriLoginModal()">Login Gestione (Admin)</button>';
+            document.getElementById('formModifica').style.display = 'none';
+        }
+    }
+
+    function logoutAdmin() {
+        authToken = "";
+        sessionStorage.removeItem('authToken');
+        impostaAdmin(false);
+        cercaDispositivi();
+    }
 
     function apriLoginModal() {
         if(isAdmin) {
-            if(confirm("Sei già loggato come Admin. Vuoi effettuare il logout?")) {
-                isAdmin = false;
-                activeUser = "";
-                activePass = "";
-                document.getElementById('loginArea').innerHTML = '<button class="btn-admin" onclick="apriLoginModal()">Login Gestione (Admin)</button>';
-                document.getElementById('formModifica').style.display = 'none';
-                cercaDispositivi();
-            }
+            if(confirm("Sei già loggato come Admin. Vuoi effettuare il logout?")) logoutAdmin();
             return;
         }
         document.getElementById('modalLogin').style.display = 'flex';
@@ -204,16 +227,27 @@
         document.getElementById('modalLogin').style.display = 'none';
     }
 
-    function effettuaLogin() {
+    async function effettuaLogin() {
         const u = document.getElementById('adminUserModal').value;
         const p = document.getElementById('adminPassModal').value;
-        if(u === "Terminee" && p === "Eli0105!") {
-            isAdmin = true;
-            activeUser = u;
-            activePass = p;
+        let res;
+        try {
+            res = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user: u, password: p })
+            });
+        } catch (e) {
+            alert("Server non raggiungibile.");
+            return;
+        }
+        if (res.ok) {
+            const dati = await res.json();
+            authToken = dati.token;
+            sessionStorage.setItem('authToken', authToken);
+            document.getElementById('adminPassModal').value = '';
             chiudiLoginModal();
-            document.getElementById('loginArea').innerHTML = '<span style="color: #10b981; font-weight: 600; background: rgba(255,255,255,0.1); padding: 8px 14px; border-radius: 6px;">✓ Admin Attivo</span> <button class="btn-danger" style="margin-left:8px; padding:6px 12px; font-size:12px;" onclick="apriLoginModal()">Logout</button>';
-            document.getElementById('formModifica').style.display = 'block';
+            impostaAdmin(true);
             cercaDispositivi();
             alert("Login effettuato con successo!");
         } else {
@@ -221,9 +255,19 @@
         }
     }
 
+    // se il server dice "non autorizzato" il login e' scaduto
+    function controllaSessione(res) {
+        if (res.status === 401) {
+            alert("Sessione scaduta: rifai il login.");
+            logoutAdmin();
+            return false;
+        }
+        return true;
+    }
+
     async function cercaDispositivi() {
         const testo = document.getElementById('searchInput').value;
-        const res = await fetch(`/cerca?testo=${encodeURIComponent(testo)}`);
+        const res = await apiFetch(`/cerca?testo=${encodeURIComponent(testo)}`);
         tuttiDati = await res.json();
         selezionati.clear();
         paginaCorrente = 1;
@@ -249,14 +293,14 @@
         }
 
         datiVisualizzati.forEach(item => {
-            let licenzeHtml = item.licenze.length > 0 ? item.licenze.map(l => `<div>🔑 <b>${l.nome_software}</b> (${l.account})</div>`).join('') : '<span style="color:#9ca3af;">Nessuna licenza associata</span>';
+            let licenzeHtml = item.licenze.length > 0 ? item.licenze.map(l => `<div>🔑 <b>${esc(l.nome_software)}</b> (${esc(l.account)})</div>`).join('') : '<span style="color:#9ca3af;">Nessuna licenza associata</span>';
             
             let adminBtns = '';
             if(isAdmin) {
                 adminBtns = `
                     <div class="admin-controls" style="display: flex;">
-                        <button onclick='modificaItem(${JSON.stringify(item)})'>Modifica</button>
-                        <button onclick='duplicaItem(${JSON.stringify(item)})' class="btn-warning">Duplica</button>
+                        <button onclick="modificaItem(tuttiDati.find(d => d.id === ${item.id}))">Modifica</button>
+                        <button onclick="duplicaItem(tuttiDati.find(d => d.id === ${item.id}))" class="btn-warning">Duplica</button>
                         <button class="btn-danger" onclick="eliminaItem(${item.id})">Elimina</button>
                     </div>
                 `;
@@ -267,27 +311,27 @@
             card.innerHTML = `
                 <input type="checkbox" class="row-checkbox card-select" value="${item.id}" ${selezionati.has(item.id) ? 'checked' : ''} onchange="toggleSelezione(${item.id}, this.checked)">
                 <div class="card-img-box">
-                    <img src="${item.foto_url || ''}" class="card-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'120\'><rect width=\'100%\' height=\'100%\' fill=\'%23f3f4f6\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%239ca3af\' font-size=\'13\' font-family=\'sans-serif\'>Nessuna foto</text></svg>'">
+                    <img src="${esc(item.foto_url || '')}" class="card-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'120\'><rect width=\'100%\' height=\'100%\' fill=\'%23f3f4f6\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%239ca3af\' font-size=\'13\' font-family=\'sans-serif\'>Nessuna foto</text></svg>'">
                 </div>
                 <div class="card-body">
                     <div>
                         <div class="card-header-row">
-                            <span class="badge-sede">${item.ubicazione || 'Sede non specificata'}</span>
-                            <span class="badge-data">Rilevato il: ${item.ultima_rilevazione || 'N/D'}</span>
+                            <span class="badge-sede">${esc(item.ubicazione || 'Sede non specificata')}</span>
+                            <span class="badge-data">Rilevato il: ${esc(item.ultima_rilevazione || 'N/D')}</span>
                         </div>
-                        <h2 class="card-title">${item.modello || 'Modello non specificato'}</h2>
+                        <h2 class="card-title">${esc(item.modello || 'Modello non specificato')}</h2>
                         <div class="card-grid">
-                            <div><b>Cespite:</b> ${item.cespite || '-'}</div>
-                            <div><b>Seriale:</b> ${item.seriale || '-'}</div>
-                            <div><b>Utente:</b> ${item.utente || '-'}</div>
-                            <div><b>SO:</b> ${item.os || '-'}</div>
-                            <div><b>Destinazione:</b> ${item.destinazione || '-'}</div>
-                            <div><b>RDA & OdA:</b> ${item.rda || '-'}</div>
+                            <div><b>Cespite:</b> ${esc(item.cespite || '-')}</div>
+                            <div><b>Seriale:</b> ${esc(item.seriale || '-')}</div>
+                            <div><b>Utente:</b> ${esc(item.utente || '-')}</div>
+                            <div><b>SO:</b> ${esc(item.os || '-')}</div>
+                            <div><b>Destinazione:</b> ${esc(item.destinazione || '-')}</div>
+                            <div><b>RDA & OdA:</b> ${esc(item.rda || '-')}</div>
                         </div>
                     </div>
                     <div>
                         <div class="card-footer-specs">
-                            <div><b>Specifiche:</b> ${item.specifiche || 'N/D'}</div>
+                            <div><b>Specifiche:</b> ${esc(item.specifiche || 'N/D')}</div>
                             <div style="font-size: 12px; color: #0369a1;">${licenzeHtml}</div>
                         </div>
                         ${adminBtns}
@@ -352,18 +396,18 @@
 
     async function apriLicenzeGlobali() {
         document.getElementById('modalLicenze').style.display = 'flex';
-        const res = await fetch('/piattaforme_globali');
+        const res = await apiFetch('/piattaforme_globali');
         const licenze = await res.json();
         
         let html = '<table style="width:100%; border-collapse: collapse; font-size: 14px;">';
         html += '<tr style="background:#f3f4f6; text-align:left;"><th style="padding:10px;">Software</th><th style="padding:10px;">Tipologia</th><th style="padding:10px;">Account</th><th style="padding:10px;">Password</th><th style="padding:10px;">Note / Fonte</th></tr>';
         licenze.forEach(l => {
             html += `<tr style="border-bottom: 1px solid #e5e7eb;">
-                <td style="padding:10px;"><b>${l.nome_software}</b></td>
-                <td style="padding:10px;">${l.tipologia}</td>
-                <td style="padding:10px;">${l.account}</td>
-                <td style="padding:10px;">${l.password || '-'}</td>
-                <td style="padding:10px;">${l.note} (${l.fonte})</td>
+                <td style="padding:10px;"><b>${esc(l.nome_software)}</b></td>
+                <td style="padding:10px;">${esc(l.tipologia)}</td>
+                <td style="padding:10px;">${esc(l.account)}</td>
+                <td style="padding:10px;">${esc(l.password || (l.password_presente ? 'riservata (solo admin)' : '-'))}</td>
+                <td style="padding:10px;">${esc(l.note)} (${esc(l.fonte)})</td>
             </tr>`;
         });
         html += '</table>';
@@ -448,14 +492,17 @@
         if (fileInput.files.length > 0) {
             const formData = new FormData();
             formData.append("file", fileInput.files[0]);
-            const resUpload = await fetch('/upload_foto', {
+            const resUpload = await apiFetch('/upload_foto', {
                 method: 'POST',
-                headers: { 'auth_user': activeUser, 'auth_pass': activePass },
                 body: formData
             });
             if(resUpload.ok) {
                 const dataUpload = await resUpload.json();
                 fotoUrl = dataUpload.url;
+            } else {
+                if(!controllaSessione(resUpload)) return;
+                alert("Foto non caricata: usa un file jpg, png, gif o webp sotto i 5 MB.");
+                return;
             }
         }
 
@@ -475,13 +522,9 @@
             foto_url: fotoUrl
         };
 
-        const res = await fetch('/salva', {
+        const res = await apiFetch('/salva', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'auth_user': activeUser,
-                'auth_pass': activePass
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
 
@@ -489,7 +532,7 @@
             alert("Salvato permanentemente nel database!");
             resetForm();
             cercaDispositivi();
-        } else {
+        } else if(controllaSessione(res)) {
             alert("Errore durante il salvataggio.");
         }
     }
@@ -497,19 +540,26 @@
     async function eliminaItem(id) {
         if(!confirm("Vuoi davvero eliminare questo dispositivo?")) return;
 
-        const res = await fetch(`/elimina/${id}`, {
-            method: 'DELETE',
-            headers: { 'auth_user': activeUser, 'auth_pass': activePass }
-        });
+        const res = await apiFetch(`/elimina/${id}`, { method: 'DELETE' });
 
         if(res.ok) {
             cercaDispositivi();
-        } else {
+        } else if(controllaSessione(res)) {
             alert("Errore durante l'eliminazione.");
         }
     }
 
-    window.onload = () => cercaDispositivi();
+    window.onload = async () => {
+        if (authToken) {
+            try {
+                const r = await apiFetch('/me');
+                const j = await r.json();
+                if (j.admin) impostaAdmin(true);
+                else { authToken = ""; sessionStorage.removeItem('authToken'); }
+            } catch (e) {}
+        }
+        cercaDispositivi();
+    };
 </script>
 
 </body>
