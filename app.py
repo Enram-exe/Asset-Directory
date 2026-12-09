@@ -1,25 +1,117 @@
 import os
 import io
 import csv
+import json
+import time
+import hmac
+import hashlib
+import base64
+import secrets
 import shutil
+import sqlite3
+import uuid
 from datetime import datetime
+from typing import Optional, List
+
 from fastapi import FastAPI, HTTPException, Header, UploadFile, File
 from fastapi.responses import Response, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from typing import Optional, List
-import sqlite3
-import pandas as pd
 
-app = FastAPI()
+# niente pagine /docs pubbliche
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
-DB_PATH = "inventario.db"
-IMG_DIR = "immagini"
+# Tutti i percorsi partono dalla cartella di questo file: funziona uguale
+# sul PC e su PythonAnywhere (dove la cartella di lavoro e' un'altra).
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "inventario.db")
+IMG_DIR = os.path.join(BASE_DIR, "immagini")
+BACKUP_DIR = os.path.join(BASE_DIR, "backup")
+INDEX_PATH = os.path.join(BASE_DIR, "index.html")
+CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
+SECRET_PATH = os.path.join(BASE_DIR, "secret.key")
+
 os.makedirs(IMG_DIR, exist_ok=True)
 app.mount("/immagini", StaticFiles(directory=IMG_DIR), name="immagini")
 
-ADMIN_USER = "Terminee"
-ADMIN_PASS = "Eli0105!"
+
+# ---------------------------------------------------------------
+#  CREDENZIALI ADMIN: NON stanno nel codice.
+#  Si leggono da config.json (accanto ad app.py) oppure dalle
+#  variabili d'ambiente ADMIN_USER / ADMIN_PASS.
+# ---------------------------------------------------------------
+PASSWORD_SEGNAPOSTO = "SCEGLI-UNA-PASSWORD-NUOVA"
+
+def carica_credenziali():
+    cfg = {}
+    if os.path.exists(CONFIG_PATH):
+        try:
+            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+        except Exception as e:
+            print("ATTENZIONE: config.json non leggibile:", e)
+    user = os.environ.get("ADMIN_USER") or cfg.get("admin_user")
+    pwd = os.environ.get("ADMIN_PASS") or cfg.get("admin_pass")
+    if not user or not pwd or pwd == PASSWORD_SEGNAPOSTO or len(pwd) < 8:
+        print("ATTENZIONE: credenziali admin mancanti o troppo deboli in config.json: login admin DISATTIVATO.")
+        return None, None
+    return user, pwd
+
+ADMIN_USER, ADMIN_PASS = carica_credenziali()
+
+def carica_secret():
+    # chiave per firmare i token di login; creata una volta e conservata
+    if os.path.exists(SECRET_PATH):
+        with open(SECRET_PATH, "rb") as f:
+            s = f.read().strip()
+        if s:
+            return s
+    s = secrets.token_hex(32).encode()
+    with open(SECRET_PATH, "wb") as f:
+        f.write(s)
+    return s
+
+SECRET = carica_secret()
+TOKEN_DURATA = 12 * 3600  # il login admin dura 12 ore
+
+def crea_token(user):
+    payload = base64.urlsafe_b64encode(f"{user}|{int(time.time()) + TOKEN_DURATA}".encode()).decode()
+    firma = hmac.new(SECRET, payload.encode(), hashlib.sha256).hexdigest()
+    return f"{payload}.{firma}"
+
+def token_valido(authorization):
+    if not ADMIN_USER or not authorization or not authorization.startswith("Bearer "):
+        return False
+    try:
+        payload, firma = authorization[7:].strip().rsplit(".", 1)
+        atteso = hmac.new(SECRET, payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(firma, atteso):
+            return False
+        user, scadenza = base64.urlsafe_b64decode(payload.encode()).decode().rsplit("|", 1)
+        return user == ADMIN_USER and int(scadenza) > time.time()
+    except Exception:
+        return False
+
+def richiedi_admin(authorization):
+    if not token_valido(authorization):
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+
+def maschera(d, admin):
+    # chi non e' admin non vede mai le password
+    if admin:
+        return d
+    d["password_presente"] = bool(d.get("password"))
+    d["password"] = ""
+    return d
+
+@app.middleware("http")
+async def header_sicurezza(request, call_next):
+    risposta = await call_next(request)
+    risposta.headers["X-Content-Type-Options"] = "nosniff"
+    risposta.headers["X-Frame-Options"] = "DENY"
+    risposta.headers["Referrer-Policy"] = "same-origin"
+    return risposta
+
 
 DISPOSITIVI_INIZIALI = [
     # --- LAURENTINA / ROMA ---
@@ -159,12 +251,12 @@ def backup_db():
     # copia di sicurezza del database a ogni avvio (ne tiene le ultime 10)
     if not os.path.exists(DB_PATH):
         return
-    os.makedirs("backup", exist_ok=True)
+    os.makedirs(BACKUP_DIR, exist_ok=True)
     nome = datetime.now().strftime("inventario_%Y%m%d_%H%M%S.db")
-    shutil.copy2(DB_PATH, os.path.join("backup", nome))
-    vecchi = sorted(f for f in os.listdir("backup") if f.startswith("inventario_") and f.endswith(".db"))
+    shutil.copy2(DB_PATH, os.path.join(BACKUP_DIR, nome))
+    vecchi = sorted(f for f in os.listdir(BACKUP_DIR) if f.startswith("inventario_") and f.endswith(".db"))
     for f in vecchi[:-10]:
-        os.remove(os.path.join("backup", f))
+        os.remove(os.path.join(BACKUP_DIR, f))
 
 def init_db():
     backup_db()
@@ -228,37 +320,57 @@ class AssetModel(BaseModel):
     rda: Optional[str] = ""
     foto_url: Optional[str] = ""
 
+class LoginModel(BaseModel):
+    user: str
+    password: str
+
 @app.get("/")
 def home():
-    if os.path.exists("index.html"):
-        with open("index.html", "r", encoding="utf-8") as f:
+    if os.path.exists(INDEX_PATH):
+        with open(INDEX_PATH, "r", encoding="utf-8") as f:
             return HTMLResponse(f.read())
-    return "File index.html non trovato."
+    return HTMLResponse("File index.html non trovato.")
+
+@app.post("/login")
+def login(dati: LoginModel):
+    ok = bool(ADMIN_USER and ADMIN_PASS) \
+        and hmac.compare_digest(dati.user.encode(), ADMIN_USER.encode()) \
+        and hmac.compare_digest(dati.password.encode(), ADMIN_PASS.encode())
+    if not ok:
+        time.sleep(1)  # rallenta i tentativi a raffica
+        raise HTTPException(status_code=401, detail="Credenziali errate")
+    return {"token": crea_token(ADMIN_USER)}
+
+@app.get("/me")
+def me(authorization: Optional[str] = Header(None)):
+    return {"admin": token_valido(authorization)}
 
 @app.get("/cerca")
-def cerca(testo: str = ""):
+def cerca(testo: str = "", authorization: Optional[str] = Header(None)):
+    admin = token_valido(authorization)
     conn = get_db()
     c = conn.cursor()
     query = "SELECT * FROM inventario WHERE cespite LIKE ? OR seriale LIKE ? OR modello LIKE ? OR ubicazione LIKE ? OR utente LIKE ? ORDER BY id ASC"
     param = f"%{testo}%"
     rows = c.execute(query, (param, param, param, param, param)).fetchall()
-    
+
     res = []
     for r in rows:
-        item = dict(r)
+        item = maschera(dict(r), admin)
         lic_rows = c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = TRIM(UPPER(?))", (item["seriale"],)).fetchall()
-        item["licenze"] = [dict(lr) for lr in lic_rows]
+        item["licenze"] = [maschera(dict(lr), admin) for lr in lic_rows]
         res.append(item)
-        
+
     conn.close()
     return res
 
 @app.get("/piattaforme_globali")
-def piattaforme_globali():
+def piattaforme_globali(authorization: Optional[str] = Header(None)):
+    admin = token_valido(authorization)
     conn = get_db()
     c = conn.cursor()
     rows = c.execute("SELECT * FROM licenze WHERE TRIM(UPPER(seriale_macchina)) = 'GLOBALE'").fetchall()
-    res = [dict(r) for r in rows]
+    res = [maschera(dict(r), admin) for r in rows]
     conn.close()
     return res
 
@@ -272,16 +384,18 @@ def esporta_excel(data: ExportIdsModel):
         placeholders = ','.join(['?'] * len(data.ids))
         rows = c.execute(f"SELECT * FROM inventario WHERE id IN ({placeholders}) ORDER BY id ASC", data.ids).fetchall()
     conn.close()
-    
-    lista_dati = [{"ID": r["id"], "Cespite": r["cespite"], "Seriale": r["seriale"], "Modello": r["modello"], "Ubicazione": r["ubicazione"], "Utente": r["utente"], "OS": r["os"], "Specifiche": r["specifiche"]} for r in rows]
-    df = pd.DataFrame(lista_dati)
-    csv_data = df.to_csv(index=False, sep=';', encoding='utf-8-sig')
+
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=';')
+    w.writerow(["ID", "Cespite", "Seriale", "Modello", "Ubicazione", "Utente", "OS", "Specifiche"])
+    for r in rows:
+        w.writerow([r["id"], r["cespite"], r["seriale"], r["modello"], r["ubicazione"], r["utente"], r["os"], r["specifiche"]])
+    csv_data = buf.getvalue().encode("utf-8-sig")
     return Response(content=csv_data, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=inventario_selezionato.csv"})
 
 @app.post("/salva")
-def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
-    if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
-        raise HTTPException(status_code=401, detail="Non autorizzato")
+def salva(asset: AssetModel, authorization: Optional[str] = Header(None)):
+    richiedi_admin(authorization)
     conn = get_db()
     c = conn.cursor()
     if asset.id:
@@ -301,9 +415,8 @@ def salva(asset: AssetModel, auth_user: Optional[str] = Header(None), auth_pass:
     return {"status": "ok"}
 
 @app.delete("/elimina/{asset_id}")
-def elimina(asset_id: int, auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
-    if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
-        raise HTTPException(status_code=401, detail="Non autorizzato")
+def elimina(asset_id: int, authorization: Optional[str] = Header(None)):
+    richiedi_admin(authorization)
     conn = get_db()
     c = conn.cursor()
     c.execute("DELETE FROM inventario WHERE id=?", (asset_id,))
@@ -311,11 +424,19 @@ def elimina(asset_id: int, auth_user: Optional[str] = Header(None), auth_pass: O
     conn.close()
     return {"status": "ok"}
 
+ESTENSIONI_FOTO = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+MAX_FOTO = 5 * 1024 * 1024  # 5 MB
+
 @app.post("/upload_foto")
-async def upload_foto(file: UploadFile = File(...), auth_user: Optional[str] = Header(None), auth_pass: Optional[str] = Header(None)):
-    if auth_user != ADMIN_USER or auth_pass != ADMIN_PASS:
-        raise HTTPException(status_code=401, detail="Non autorizzato")
-    file_path = os.path.join(IMG_DIR, file.filename)
-    with open(file_path, "wb") as f:
-        f.write(await file.read())
-    return {"url": f"/immagini/{file.filename}"}
+async def upload_foto(file: UploadFile = File(...), authorization: Optional[str] = Header(None)):
+    richiedi_admin(authorization)
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in ESTENSIONI_FOTO:
+        raise HTTPException(status_code=400, detail="Formato non valido: usa jpg, png, gif o webp")
+    dati = await file.read()
+    if len(dati) > MAX_FOTO:
+        raise HTTPException(status_code=400, detail="Foto troppo grande (max 5 MB)")
+    nome = uuid.uuid4().hex + ext  # nome casuale: niente sovrascritture ne' percorsi strani
+    with open(os.path.join(IMG_DIR, nome), "wb") as f:
+        f.write(dati)
+    return {"url": f"/immagini/{nome}"}
