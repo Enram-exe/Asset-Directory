@@ -1,0 +1,10 @@
+import sys
+
+path = '/home/Enram/inventario'
+if path not in sys.path:
+    sys.path.insert(0, path)
+
+from a2wsgi import ASGIMiddleware
+from app import app as fastapi_app
+
+application = ASGIMiddleware(fastapi_app)
